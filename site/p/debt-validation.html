@@ -13,7 +13,7 @@
 <a class="skip" href="#main">Skip to main content</a>
 <header class="top">
   <a class="brand" href="../index.html"><span aria-hidden="true">🛡️</span> Your LLM friend can advocate for you</a>
-  <nav aria-label="Site"><a href="../index.html">All prompts</a> <a href="../how.html">How to use this</a></nav>
+  <nav aria-label="Site"><a href="../index.html">All prompts</a> <a href="../how.html">How to use this</a> <a href="../haiku.html">About Claude Haiku</a></nav>
 </header>
 <main id="main">
 <div class="banner" role="note"><span class="banner-icon" aria-hidden="true">🌍</span><p><strong>Right now these prompts are built around US law.</strong> If you're elsewhere, try the <a href="../index.html#world">“Anywhere in the world” prompts</a> below; the problem is often the same even when the law is different.</p></div>
@@ -23,10 +23,11 @@
 <p class="lede">For anyone contacted by a debt collector about a debt they don&#x27;t recognize, think is the wrong amount, already paid, or is too old.</p>
 
 <div class="choose" role="note">
-  <p><strong>Two ways to use this prompt.</strong> Pick whichever is easier for you.</p>
+  <p><strong>Three ways to use this prompt.</strong> Pick whichever is easier for you.</p>
   <ul>
     <li><a href="#option-a">Option A: copy it with blanks</a>, then fill the blanks in your LLM chat.</li>
     <li><a href="#option-b">Option B: fill in the form here</a>, and copy a finished prompt.</li>
+    <li><a href="#option-c">Option C: have Claude Haiku write it for you</a>, right here, from the form in Option B.</li>
   </ul>
 </div>
 
@@ -82,7 +83,7 @@ If something crucial is missing from what I told you, ask me before you write. I
 <section id="option-b" class="option" aria-labelledby="h-b">
   <h2 id="h-b"><span class="tag tag-b">Option B</span> Fill in the blanks here</h2>
   <div class="privacy">
-    <p><strong>🔒 Nothing you type here leaves your device.</strong> It is saved only in this browser (using something called localStorage), so it's still here if you come back. It is never sent to us or anyone else. There is no server storage, no analytics, and no outside scripts on this site.</p>
+    <p><strong>🔒 Nothing you type here leaves your device</strong>, unless you use Option C below and press Send (it shows you exactly what will be sent first). It is saved only in this browser (using something called localStorage), so it's still here if you come back. There is no server storage, no analytics, and no outside scripts on this site.</p>
     <p>Using a shared or library computer? Press <strong>Clear my info</strong> when you're done.</p>
   </div>
   <form id="fill" data-prompt="debt-validation" novalidate>
@@ -149,6 +150,67 @@ If something crucial is missing from what I told you, ask me before you write. I
   <noscript><p class="warn">The form needs JavaScript. Option A above works without it.</p></noscript>
 </section>
 
+<section id="option-c" class="option" aria-labelledby="h-optc">
+  <h2 id="h-optc"><span class="tag tag-c">Option C</span> Have Claude Haiku write it for you</h2>
+  <div id="haiku-off" class="note" role="note">
+    <p id="haiku-off-text"><strong>Coming soon.</strong> Claude Haiku, an AI made by Anthropic, will be able to write this letter for you right here, from the form in Option B. Until then, Options A and B work with any LLM you already use.</p>
+  </div>
+  <div id="haiku-on" hidden>
+    <p>Claude Haiku, an AI made by Anthropic, writes a draft from what you typed in <a href="#option-b">Option B</a>. Free for you; there's a monthly budget and a limit of a few letters an hour per person. <a href="../haiku.html">About Claude Haiku on this site</a>.</p>
+    <div class="privacy">
+      <p><strong>🤖 This is an AI-generated draft, not legal or medical advice.</strong> Claude Haiku is not a lawyer and can make mistakes, including confident-sounding ones. You decide what to send. If a lot of money is involved, a deadline is close, or you're facing eviction, losing benefits or a court date, free help can check it with you: <a href="https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help">legal aid</a>, or your state's <a href="https://www.ndrn.org/about/ndrn-member-agencies/">Protection &amp; Advocacy organization</a> if you have a disability.</p>
+      <p><strong>🔒 Your private details stay on this device.</strong> Your name, and the details below, are swapped for placeholders like <code>{{MY_NAME}}</code> before anything is sent, even where they appear inside your story. Claude Haiku writes with the placeholders, and this page puts your real details back in, here on your device. You'll see exactly what will be sent before you send it.</p>
+      <p><strong>📬 Where it goes.</strong> When you press Send, what the preview shows goes through Cloudflare (our network provider) and our small server to Anthropic's API. Our server keeps no logs and saves nothing to disk: not your words, not the letter, not your IP address. Anthropic handles it under its own rules: for its API, it says it deletes inputs and outputs within 30 days, with exceptions (for example, if its safety systems flag a request, or the law requires keeping it). <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">Anthropic's data retention page</a> · <a href="https://www.anthropic.com/legal/privacy">Anthropic's privacy policy</a>. Claude Haiku's web searches are run by Anthropic's search tool.</p>
+    </div>
+    <p class="crisis"><strong>If you are thinking about hurting yourself, or you are in danger right now:</strong> in the US, call or text <a href="https://988lifeline.org/">988</a>, or call 911. Anywhere else, <a href="https://findahelpline.com/">findahelpline.com</a> lists free crisis lines by country.</p>
+
+    <h3>Step 1: Your private details <span class="where">(optional, saved only on this device)</span></h3>
+    <p>Fill in only what your letter needs. Your name comes from the form in Option B. Anything you leave empty shows up in the letter as a [BLANK] for you to fill in.</p>
+    <form id="private-details" novalidate>
+      <div class="field"><label for="pv-member_id">Member, account or ID number</label><p class="hint" id="pv-member_id-hint">From your insurance card, account or benefits letter.</p><input type="text" id="pv-member_id" data-private="member_id" autocomplete="off" aria-describedby="pv-member_id-hint"></div>
+<div class="field"><label for="pv-claim_number">Claim, case or reference number</label><p class="hint" id="pv-claim_number-hint">From the letter you&#x27;re answering.</p><input type="text" id="pv-claim_number" data-private="claim_number" autocomplete="off" aria-describedby="pv-claim_number-hint"></div>
+<div class="field"><label for="pv-dob">Date of birth</label><input type="text" id="pv-dob" data-private="dob" autocomplete="off"></div>
+<div class="field"><label for="pv-address">Your mailing address</label><p class="hint" id="pv-address-hint">Street on the first line.</p><textarea id="pv-address" data-private="address" rows="3" aria-describedby="pv-address-hint"></textarea></div>
+<div class="field"><label for="pv-phone">Phone number</label><input type="text" id="pv-phone" data-private="phone" autocomplete="off"></div>
+<div class="field"><label for="pv-email">Email address</label><input type="text" id="pv-email" data-private="email" autocomplete="off"></div>
+    </form>
+
+    <h3>Step 2: Check what will be sent</h3>
+    <fieldset class="mode">
+      <legend>Your details</legend>
+      <label><input type="radio" name="haiku-mode" value="private" checked> Keep my details on this device (recommended)</label>
+      <label><input type="radio" name="haiku-mode" value="full"> Send my full details to Claude Haiku</label>
+      <p class="hint" id="full-note" hidden>Your name and the details above will go to Anthropic's API along with your story. That's a fine choice; it's yours to make. The letter may come out a little more complete.</p>
+    </fieldset>
+    <button type="button" class="btn" id="haiku-preview-btn">Show me what will be sent</button>
+    <div id="haiku-preview-wrap" hidden>
+      <p>This is <strong>exactly</strong> what will be sent. <mark class="tok">Highlighted placeholders</mark> stand in for your private details.</p>
+      <div id="haiku-flags" class="warnbox" hidden role="note"></div>
+      <pre class="prompt" id="haiku-preview" tabindex="0" aria-label="Exactly what will be sent"></pre>
+      <h3>Step 3: Send</h3>
+      <p class="hint">Claude Haiku searches the web to check the laws, so this can take a minute or two.</p>
+      <button type="button" class="btn" id="haiku-send">Send to Claude Haiku</button>
+    </div>
+    <p class="saved" role="status" aria-live="polite" id="haiku-status"></p>
+
+    <div id="haiku-result" hidden>
+      <h3 id="h-letter">Your draft from Claude Haiku</h3>
+      <div class="warnbox" role="note">
+        <p><strong>Check every <mark class="merged">highlighted spot</mark> before you send it.</strong> Those are where your private details were put back in, or <mark class="missing">blanks</mark> you still need to fill. Read every line: change anything that isn't true or isn't what you want. Open the links to check the laws yourself; anything marked <mark class="unv">UNVERIFIED</mark> couldn't be checked.</p>
+      </div>
+      <button type="button" class="btn copy-letter" id="haiku-copy">Copy the letter</button>
+      <span class="status" role="status" aria-live="polite" id="haiku-copy-status"></span>
+      <div class="prompt letter" id="haiku-letter" tabindex="0" aria-labelledby="h-letter"></div>
+      <div id="haiku-sources" hidden>
+        <h4>Pages Claude Haiku's searches cited</h4>
+        <ul id="haiku-source-list" class="links"></ul>
+      </div>
+      <p class="credit">Written by Claude Haiku, made by Anthropic. AI-generated draft; not legal or medical advice.</p>
+    </div>
+  </div>
+  <noscript><p class="warn">Option C needs JavaScript. Options A and B work without it.</p></noscript>
+</section>
+
 <section class="checked" aria-labelledby="h-c">
   <h2 id="h-c">Good to know (checked 2026-12-10)</h2>
   <p>We opened the official source for each of these on 2026-12-10. Rules change; every prompt asks your LLM to re-check what they cite.</p><ul><li>Under Regulation F, the &quot;validation period&quot; ends 30 days after you receive (or are assumed to receive) the validation information (12 CFR 1006.34). <a href="https://www.ecfr.gov/current/title-12/section-1006.34">Source</a></li>
@@ -161,9 +223,10 @@ If something crucial is missing from what I told you, ask me before you write. I
 </main>
 <footer>
   <p>Idea by Ren (Shalia), built by Ace (Claude) and the reef. A <a href="https://siliconscaffolding.com/">Silicon Scaffolding</a> project.</p>
-  <p>🔒 This site has no accounts, no analytics, no ads and no outside scripts. What you type stays in your browser on this device.</p>
+  <p>🔒 This site has no accounts, no analytics, no ads and no outside scripts. What you type stays in your browser on this device, unless you choose Option C and press Send. <a href="../haiku.html#privacy">What Option C sends, and where</a>.</p>
   <p class="egg" title="Made by an octopus and a red panda, who both think you deserve to win."><span aria-hidden="true">🐙💜</span><span class="sr-only">Made by an octopus and a red panda, who both think you deserve to win.</span></p>
 </footer>
 <script src="../assets/app.js"></script>
+<script src="../assets/haiku.js"></script>
 </body>
 </html>

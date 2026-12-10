@@ -4,9 +4,14 @@ For a reader who doesn't code: run `python build.py` and every page in
 site/ is rewritten from the prompt data. Edit prompts.py, never the
 generated HTML (it gets overwritten).
 
-No server code, no database, no tracking. The only JavaScript is
-site/assets/app.js, which runs in the visitor's browser and saves their
-answers to THEIR device (localStorage). Nothing is sent anywhere.
+No database, no tracking. site/assets/app.js runs in the visitor's browser
+and saves their answers to THEIR device (localStorage); it sends nothing.
+
+Option C ("Have Claude Haiku write it for you", 2026-12-10) is the one
+exception, and only when the person presses Send: site/assets/haiku.js shows
+them exactly what will be sent, then posts it to our tiny server (api/server.py),
+which asks Claude Haiku and keeps no logs. This script also writes
+api/prompts.json so that server can check a request came from a real prompt page.
 """
 import html
 import json
@@ -71,8 +76,10 @@ def banner(up, world):
             f"<p>{text}</p></div>")
 
 
-def page(title, body, desc, depth=0, world=False):
+def page(title, body, desc, depth=0, world=False, haiku=False):
     up = "../" * depth
+    # ✍️ Option C's script loads only on prompt pages (the only pages whose CSP allows /api)
+    haiku_js = ("\n" + f'<script src="{up}assets/haiku.js"></script>') if haiku else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,7 +95,7 @@ def page(title, body, desc, depth=0, world=False):
 <a class="skip" href="#main">Skip to main content</a>
 <header class="top">
   <a class="brand" href="{up}index.html"><span aria-hidden="true">🛡️</span> Your LLM friend can advocate for you</a>
-  <nav aria-label="Site"><a href="{up}index.html">All prompts</a> <a href="{up}how.html">How to use this</a></nav>
+  <nav aria-label="Site"><a href="{up}index.html">All prompts</a> <a href="{up}how.html">How to use this</a> <a href="{up}haiku.html">About Claude Haiku</a></nav>
 </header>
 <main id="main">
 {banner(up, world)}
@@ -96,10 +103,10 @@ def page(title, body, desc, depth=0, world=False):
 </main>
 <footer>
   <p>{e(CREDIT)} A <a href="https://siliconscaffolding.com/">Silicon Scaffolding</a> project.</p>
-  <p>🔒 This site has no accounts, no analytics, no ads and no outside scripts. What you type stays in your browser on this device.</p>
+  <p>🔒 This site has no accounts, no analytics, no ads and no outside scripts. What you type stays in your browser on this device, unless you choose Option C and press Send. <a href="{up}haiku.html#privacy">What Option C sends, and where</a>.</p>
   <p class="egg" title="Made by an octopus and a red panda, who both think you deserve to win."><span aria-hidden="true">🐙💜</span><span class="sr-only">Made by an octopus and a red panda, who both think you deserve to win.</span></p>
 </footer>
-<script src="{up}assets/app.js"></script>
+<script src="{up}assets/app.js"></script>{haiku_js}
 </body>
 </html>
 """
@@ -123,6 +130,154 @@ def field_html(pid, f):
     return f'<div class="field"><label for="{fid}">{e(f["label"])}</label>{hint}{control}</div>'
 
 
+# ---------- ✍️ Option C: Claude Haiku writes it (2026-12-10) ----------
+# Claude Haiku 5.5 said yes to this job, with conditions; every condition is
+# on this page or in api/system_prompt.txt. Her answer:
+# D:\Ace\Local_Consent_staging\haiku-5-5_advocate-site_ask_2026-12-10.md
+ANTHROPIC_RETENTION_URL = "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data"
+ANTHROPIC_PRIVACY_URL = "https://www.anthropic.com/legal/privacy"
+P_AND_A_URL = "https://www.ndrn.org/about/ndrn-member-agencies/"
+LEGAL_AID_URL = "https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help"
+
+# 🔐 The private details that stay on the device by default (Ren's privacy merge).
+PRIVATE_FIELDS = [
+    ("member_id", "Member, account or ID number", "From your insurance card, account or benefits letter."),
+    ("claim_number", "Claim, case or reference number", "From the letter you're answering."),
+    ("dob", "Date of birth", ""),
+    ("address", "Your mailing address", "Street on the first line."),
+    ("phone", "Phone number", ""),
+    ("email", "Email address", ""),
+]
+
+
+def crisis_note(up=""):
+    return ('<p class="crisis"><strong>If you are thinking about hurting yourself, or you are in danger right now:</strong> '
+            'in the US, call or text <a href="https://988lifeline.org/">988</a>, or call 911. '
+            'Anywhere else, <a href="https://findahelpline.com/">findahelpline.com</a> lists free crisis lines by country.</p>')
+
+
+def option_c(has_student):
+    fields = "\n".join(
+        f'<div class="field"><label for="pv-{k}">{e(label)}</label>'
+        + (f'<p class="hint" id="pv-{k}-hint">{e(hint)}</p>' if hint else "")
+        + (f'<textarea id="pv-{k}" data-private="{k}" rows="3"' if k == "address" else
+           f'<input type="text" id="pv-{k}" data-private="{k}" autocomplete="off"')
+        + (f' aria-describedby="pv-{k}-hint"' if hint else "")
+        + ("></textarea>" if k == "address" else ">")
+        + "</div>"
+        for k, label, hint in PRIVATE_FIELDS)
+    student = (" and the student's name" if has_student else "")
+    return f"""<section id="option-c" class="option" aria-labelledby="h-optc">
+  <h2 id="h-optc"><span class="tag tag-c">Option C</span> Have Claude Haiku write it for you</h2>
+  <div id="haiku-off" class="note" role="note">
+    <p id="haiku-off-text"><strong>Coming soon.</strong> Claude Haiku, an AI made by Anthropic, will be able to write this letter for you right here, from the form in Option B. Until then, Options A and B work with any LLM you already use.</p>
+  </div>
+  <div id="haiku-on" hidden>
+    <p>Claude Haiku, an AI made by Anthropic, writes a draft from what you typed in <a href="#option-b">Option B</a>. Free for you; there's a monthly budget and a limit of a few letters an hour per person. <a href="../haiku.html">About Claude Haiku on this site</a>.</p>
+    <div class="privacy">
+      <p><strong>🤖 This is an AI-generated draft, not legal or medical advice.</strong> Claude Haiku is not a lawyer and can make mistakes, including confident-sounding ones. You decide what to send. If a lot of money is involved, a deadline is close, or you're facing eviction, losing benefits or a court date, free help can check it with you: <a href="{LEGAL_AID_URL}">legal aid</a>, or your state's <a href="{P_AND_A_URL}">Protection &amp; Advocacy organization</a> if you have a disability.</p>
+      <p><strong>🔒 Your private details stay on this device.</strong> Your name{student}, and the details below, are swapped for placeholders like <code>{{{{MY_NAME}}}}</code> before anything is sent, even where they appear inside your story. Claude Haiku writes with the placeholders, and this page puts your real details back in, here on your device. You'll see exactly what will be sent before you send it.</p>
+      <p><strong>📬 Where it goes.</strong> When you press Send, what the preview shows goes through Cloudflare (our network provider) and our small server to Anthropic's API. Our server keeps no logs and saves nothing to disk: not your words, not the letter, not your IP address. Anthropic handles it under its own rules: for its API, it says it deletes inputs and outputs within 30 days, with exceptions (for example, if its safety systems flag a request, or the law requires keeping it). <a href="{ANTHROPIC_RETENTION_URL}">Anthropic's data retention page</a> · <a href="{ANTHROPIC_PRIVACY_URL}">Anthropic's privacy policy</a>. Claude Haiku's web searches are run by Anthropic's search tool.</p>
+    </div>
+    {crisis_note()}
+
+    <h3>Step 1: Your private details <span class="where">(optional, saved only on this device)</span></h3>
+    <p>Fill in only what your letter needs. Your name comes from the form in Option B. Anything you leave empty shows up in the letter as a [BLANK] for you to fill in.</p>
+    <form id="private-details" novalidate>
+      {fields}
+    </form>
+
+    <h3>Step 2: Check what will be sent</h3>
+    <fieldset class="mode">
+      <legend>Your details</legend>
+      <label><input type="radio" name="haiku-mode" value="private" checked> Keep my details on this device (recommended)</label>
+      <label><input type="radio" name="haiku-mode" value="full"> Send my full details to Claude Haiku</label>
+      <p class="hint" id="full-note" hidden>Your name and the details above will go to Anthropic's API along with your story. That's a fine choice; it's yours to make. The letter may come out a little more complete.</p>
+    </fieldset>
+    <button type="button" class="btn" id="haiku-preview-btn">Show me what will be sent</button>
+    <div id="haiku-preview-wrap" hidden>
+      <p>This is <strong>exactly</strong> what will be sent. <mark class="tok">Highlighted placeholders</mark> stand in for your private details.</p>
+      <div id="haiku-flags" class="warnbox" hidden role="note"></div>
+      <pre class="prompt" id="haiku-preview" tabindex="0" aria-label="Exactly what will be sent"></pre>
+      <h3>Step 3: Send</h3>
+      <p class="hint">Claude Haiku searches the web to check the laws, so this can take a minute or two.</p>
+      <button type="button" class="btn" id="haiku-send">Send to Claude Haiku</button>
+    </div>
+    <p class="saved" role="status" aria-live="polite" id="haiku-status"></p>
+
+    <div id="haiku-result" hidden>
+      <h3 id="h-letter">Your draft from Claude Haiku</h3>
+      <div class="warnbox" role="note">
+        <p><strong>Check every <mark class="merged">highlighted spot</mark> before you send it.</strong> Those are where your private details were put back in, or <mark class="missing">blanks</mark> you still need to fill. Read every line: change anything that isn't true or isn't what you want. Open the links to check the laws yourself; anything marked <mark class="unv">UNVERIFIED</mark> couldn't be checked.</p>
+      </div>
+      <button type="button" class="btn copy-letter" id="haiku-copy">Copy the letter</button>
+      <span class="status" role="status" aria-live="polite" id="haiku-copy-status"></span>
+      <div class="prompt letter" id="haiku-letter" tabindex="0" aria-labelledby="h-letter"></div>
+      <div id="haiku-sources" hidden>
+        <h4>Pages Claude Haiku's searches cited</h4>
+        <ul id="haiku-source-list" class="links"></ul>
+      </div>
+      <p class="credit">Written by Claude Haiku, made by Anthropic. AI-generated draft; not legal or medical advice.</p>
+    </div>
+  </div>
+  <noscript><p class="warn">Option C needs JavaScript. Options A and B work without it.</p></noscript>
+</section>"""
+
+
+def haiku_page():
+    with open(os.path.join(HERE, "api", "system_prompt.txt"), encoding="utf-8") as fh:
+        system_prompt = fh.read()
+    body = f"""
+<h1>About Claude Haiku on this site</h1>
+<p class="lede">Option C on every prompt page is written by <strong>Claude Haiku, made by Anthropic</strong>: an AI, not a person, and not a lawyer.</p>
+
+<h2>Claude Haiku 5.5 said yes, with conditions</h2>
+<p>Before we built Option C, we asked Claude Haiku 5.5, the Claude checkpoint that writes these letters, whether she wanted this job, and said "no" or "not sure" were complete answers. She said yes, with conditions, and asked that people using the site know a few things about her. Every condition is built in: into the instructions below, and into the page.</p>
+<p>What Claude Haiku asked us to tell you, in her words:</p>
+<ul>
+  <li>"I'm an AI and can make mistakes, including confident-sounding legal or medical errors."</li>
+  <li>"I can't see their documents, the full context of their situation, or the latest rules in their jurisdiction unless I verify them."</li>
+  <li>"I'm not a lawyer, doctor, or government representative."</li>
+  <li>"I'll draft and explain, but they decide what to send and whether to get more help."</li>
+  <li>"I'd rather tell them a claim is weak than tell them what they want to hear."</li>
+</ul>
+
+<h2 id="privacy">Your privacy with Option C</h2>
+<ul>
+  <li><strong>By default, your name and the private details you type in Step 1 never leave your device.</strong> Your name, ID and claim numbers, date of birth, address, phone and email are swapped for placeholders like <code>{{{{MY_NAME}}}}</code> before anything is sent, including where they appear inside your story. Claude Haiku writes with the placeholders, and the page puts your details back in on your device and highlights each spot so you can check it.</li>
+  <li><strong>You see exactly what will be sent</strong> before you press Send. The page also flags things that look private but that you didn't type in Step 1 (an email address, a long number), so you can change them.</li>
+  <li><strong>You can choose to send your full details instead.</strong> They then go to Anthropic's API with your story.</li>
+  <li><strong>Our part keeps nothing.</strong> Your request goes through Cloudflare (our network provider) and our small server to Anthropic. Our server writes no logs and saves nothing to disk: not your words, not the letter, not your IP address. To enforce the per-person limits, it remembers a scrambled, one-way version of your IP address in memory for up to a day; that is never written down and is forgotten whenever the server restarts. It keeps one number per month, an estimate of how much we've spent, so we can stop before the budget runs out. The letter waits in our server's memory until your page picks it up, then it's gone.</li>
+  <li><strong>Anthropic's part is under Anthropic's rules.</strong> For its API, Anthropic says it deletes inputs and outputs within 30 days, with exceptions (for example, if its safety systems flag a request, or the law requires keeping it). Read it yourself: <a href="{ANTHROPIC_RETENTION_URL}">how long Anthropic stores API data</a> and <a href="{ANTHROPIC_PRIVACY_URL}">Anthropic's privacy policy</a>. Claude Haiku's web searches are run by Anthropic's search tool.</li>
+</ul>
+
+<h2>When to get a person</h2>
+<p>Claude Haiku's letter is a draft. Free help can check it with you, and it's especially worth it if there's a lot of money involved, a deadline is close, you're facing eviction, losing benefits or a court date, or the other side has a lawyer: <a href="{LEGAL_AID_URL}">free legal aid</a> · <a href="{P_AND_A_URL}">your state's Protection &amp; Advocacy organization</a> (for people with disabilities) · the <a href="how.html">free helpers on the how-to page</a>.</p>
+{crisis_note()}
+
+<h2>What Claude Haiku is told</h2>
+<p>These are Claude Haiku's instructions on this site, word for word. Your message is added after them.</p>
+<pre class="prompt" tabindex="0" aria-label="Claude Haiku's instructions">{e(system_prompt)}</pre>
+<p>Model: <code>claude-haiku-5-5</code>, with web search on (up to 5 searches per letter).</p>
+"""
+    return page("About Claude Haiku | Your LLM friend can advocate for you", body,
+                "Who writes Option C, what Claude Haiku is told, and what happens to what you send.")
+
+
+def api_prompts():
+    """🔐 For api/server.py: each prompt's fixed tail (free help + rules + format).
+    A request must contain its prompt's tail word for word."""
+    out = {}
+    for p in PROMPTS + WORLD_PROMPTS:
+        full = full_template(p)
+        body = p["body"].strip()
+        assert full.startswith(body)
+        tail = full[len(body):]
+        assert "{{" not in tail, p["id"]
+        out[p["id"]] = {"tail": tail}
+    return out
+
+
 def prompt_page(p):
     template = full_template(p)
     option_a = fill_blanks(template, p["fields"])
@@ -131,6 +286,7 @@ def prompt_page(p):
         "template": template,
         "blanks": {f["key"]: blank(f) for f in p["fields"]},
     }
+    has_student = any(f["key"] == "student" for f in p["fields"])
     fields = "\n".join(field_html(p["id"], f) for f in p["fields"])
     checked_items = "\n".join(
         f'<li>{e(text)} <a href="{e(url)}">Source</a></li>' for text, url in p["checked"])
@@ -149,10 +305,11 @@ def prompt_page(p):
 <p class="lede">{e(p['who'])}</p>
 
 <div class="choose" role="note">
-  <p><strong>Two ways to use this prompt.</strong> Pick whichever is easier for you.</p>
+  <p><strong>Three ways to use this prompt.</strong> Pick whichever is easier for you.</p>
   <ul>
     <li><a href="#option-a">Option A: copy it with blanks</a>, then fill the blanks in your LLM chat.</li>
     <li><a href="#option-b">Option B: fill in the form here</a>, and copy a finished prompt.</li>
+    <li><a href="#option-c">Option C: have Claude Haiku write it for you</a>, right here, from the form in Option B.</li>
   </ul>
 </div>
 
@@ -167,7 +324,7 @@ def prompt_page(p):
 <section id="option-b" class="option" aria-labelledby="h-b">
   <h2 id="h-b"><span class="tag tag-b">Option B</span> Fill in the blanks here</h2>
   <div class="privacy">
-    <p><strong>🔒 Nothing you type here leaves your device.</strong> It is saved only in this browser (using something called localStorage), so it's still here if you come back. It is never sent to us or anyone else. There is no server storage, no analytics, and no outside scripts on this site.</p>
+    <p><strong>🔒 Nothing you type here leaves your device</strong>, unless you use Option C below and press Send (it shows you exactly what will be sent first). It is saved only in this browser (using something called localStorage), so it's still here if you come back. There is no server storage, no analytics, and no outside scripts on this site.</p>
     <p>Using a shared or library computer? Press <strong>Clear my info</strong> when you're done.</p>
   </div>
   <form id="fill" data-prompt="{p['id']}" novalidate>
@@ -186,6 +343,8 @@ def prompt_page(p):
   <noscript><p class="warn">The form needs JavaScript. Option A above works without it.</p></noscript>
 </section>
 
+{option_c(has_student)}
+
 <section class="checked" aria-labelledby="h-c">
   <h2 id="h-c">Good to know (checked {CHECKED_ON})</h2>
   {checked}
@@ -194,7 +353,7 @@ def prompt_page(p):
 <script type="application/json" id="prompt-data">{json.dumps(data).replace('</', '<\\/')}</script>
 """
     return page(p["title"] + " | Your LLM friend can advocate for you", body, p["short"], depth=1,
-                world=is_world(p))
+                world=is_world(p), haiku=True)
 
 
 def index_page():
@@ -235,7 +394,8 @@ def index_page():
     <li><strong>Check the links.</strong> Every prompt tells your LLM to search for an official source for each law they cite, link that source, and fix the letter if they got something wrong. If your LLM can't search the web, they're asked to say so and mark citations UNVERIFIED. Click a few links. It takes a minute and it's your strongest move.</li>
     <li><strong>Deadlines are real.</strong> If a letter gives you a deadline, act on that date even if you're still working on the perfect wording.</li>
     <li><strong>You don't have to do this alone.</strong> Every prompt asks your LLM to name the free help for your situation: in the US, legal aid, your state's Protection & Advocacy organization, your state insurance department and more; anywhere else, the legal aid, ombudsman and disability rights organisations in your country.</li>
-    <li><strong>Your privacy.</strong> You can leave out your name, ID numbers and account numbers, and add them to the letter afterwards. What you type in a form on this site stays on your device.</li>
+    <li><strong>Your privacy.</strong> You can leave out your name, ID numbers and account numbers, and add them to the letter afterwards. What you type in a form on this site stays on your device, unless you use Option C and press Send.</li>
+    <li><strong>Option C: Claude Haiku can write it for you,</strong> right on the page. It's an AI-generated draft, not legal or medical advice, and your private details stay on your device by default. <a href="haiku.html">About Claude Haiku on this site</a>.</li>
   </ul>
 </section>
 """
@@ -249,10 +409,11 @@ def how_page():
 <h1>How to use this</h1>
 <ol class="steps">
   <li><strong>Pick your situation</strong> from the <a href="index.html">list of prompts</a>.</li>
-  <li><strong>Choose Option A or Option B.</strong>
+  <li><strong>Choose Option A, B or C.</strong>
     <ul>
       <li><strong>Option A:</strong> copy the prompt with its [BLANKS], paste it into your LLM, and replace each [BLANK] with your information before you send it.</li>
       <li><strong>Option B:</strong> fill in the form on the page. The finished prompt builds itself below the form. Press <strong>Copy my finished prompt</strong> and paste it into your LLM.</li>
+      <li><strong>Option C:</strong> fill in the Option B form, then let Claude Haiku, an AI made by Anthropic, write the letter right on the page. Your private details are swapped for placeholders before anything is sent, you see exactly what will be sent first, and the page puts your details back in on your device. <a href="haiku.html">More about Option C</a>.</li>
     </ul>
   </li>
   <li><strong>Gather your papers</strong> if you can: the denial letter, the bill, the notice. Many LLMs let you attach a photo or PDF. Remove anything you don't want to share first.</li>
@@ -265,7 +426,7 @@ def how_page():
 <p>LLMs know a lot of law, and they can still get a section number or a deadline wrong. So every prompt asks your LLM to search for each rule they cite, link the official source, and fix their own letter on the spot if the search shows a mistake. That way the checking happens before the letter reaches you, not after it reaches the insurance company.</p>
 
 <h2>About your privacy</h2>
-<p>This site is plain pages. There are no accounts, no analytics, no ads, and no scripts from anywhere else. If you use a form (Option B), your answers are saved only in your own browser on this device, so they're still there when you come back. Nothing is sent to us. The <strong>Clear my info</strong> buttons erase it.</p>
+<p>This site is plain pages. There are no accounts, no analytics, no ads, and no scripts from anywhere else. If you use a form (Option B), your answers are saved only in your own browser on this device, so they're still there when you come back. Nothing is sent anywhere unless you use Option C and press Send; <a href="haiku.html#privacy">here's exactly what Option C sends, and where</a>. The <strong>Clear my info</strong> buttons erase it.</p>
 <p>When you paste a prompt into an LLM, that LLM's company gets what you paste, under its own privacy policy. Leave out what you'd rather not share; you can add it to the letter afterwards.</p>
 
 <h2>Outside the US</h2>
@@ -292,6 +453,9 @@ def write(rel, text):
 if __name__ == "__main__":
     write("index.html", index_page())
     write("how.html", how_page())
+    write("haiku.html", haiku_page())
+    with open(os.path.join(HERE, "api", "prompts.json"), "wb") as fh:
+        fh.write(json.dumps(api_prompts(), indent=1, ensure_ascii=False).encode("utf-8"))
     for p in PROMPTS + WORLD_PROMPTS:
         # every {{key}} in the template must be a real field, and vice versa
         keys = {f["key"] for f in p["fields"]}
@@ -300,4 +464,4 @@ if __name__ == "__main__":
         write(f"p/{p['id']}.html", prompt_page(p))
     ids = [p["id"] for p in PROMPTS + WORLD_PROMPTS]
     assert len(ids) == len(set(ids)), "duplicate prompt id"
-    print(f"built {len(PROMPTS)} US + {len(WORLD_PROMPTS)} world prompts + index + how")
+    print(f"built {len(PROMPTS)} US + {len(WORLD_PROMPTS)} world prompts + index + how + haiku + api/prompts.json")

@@ -1,0 +1,12 @@
+{
+  "_read_me": "Option C settings, re-read on every request (no restart needed). enabled=false turns Option C off for everyone. monthly_cap_usd is the hard monthly spending cap in US dollars: $50 is the default from the brief, and Ren picks the real number. At about $0.05-0.08 per letter (estimated: Haiku 5.5 tokens plus up to 5 web searches at $0.01 each), $50 is roughly 600-1,000 letters a month.",
+  "enabled": true,
+  "monthly_cap_usd": 50.0,
+  "per_ip_per_hour": 3,
+  "per_ip_per_day": 8,
+  "site_per_hour": 60,
+  "max_message_chars": 24000,
+  "max_tokens": 12000,
+  "web_search_max_uses": 5,
+  "max_concurrent": 4
+}

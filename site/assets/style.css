@@ -142,3 +142,31 @@ footer { margin-top: 3rem; padding-top: 1rem; padding-bottom: 2.5rem; border-top
 .banner-icon { font-size: 1.5rem; line-height: 1.4; }
 .where { font-size: .95rem; color: var(--muted); font-weight: 400; }
 .world { margin-top: 2.5rem; padding-top: .5rem; border-top: 3px dotted var(--purple); }
+
+/* ✍️ Option C: Claude Haiku writes it. Still, no motion: no spinners, no animation. */
+.tag-c { background: var(--teal); }
+.note, .warnbox {
+  background: var(--surface); border: 2px solid var(--line); border-left: 8px solid var(--purple);
+  border-radius: .7rem; padding: .5rem 1.1rem; margin: 1rem 0;
+}
+.warnbox { border-left-color: var(--red); }
+.crisis {
+  border: 2px solid var(--red); border-radius: .7rem; padding: .6rem 1rem; background: var(--surface);
+}
+fieldset.mode { border: 2px solid var(--line); border-radius: .7rem; margin: 1rem 0; padding: .5rem 1rem; }
+fieldset.mode legend { font-weight: 700; padding: 0 .3rem; }
+fieldset.mode label { display: flex; gap: .6rem; align-items: center; min-height: 44px; }
+fieldset.mode input { width: 1.3rem; height: 1.3rem; }
+.letter { font-family: inherit; font-size: 1rem; white-space: pre-wrap; max-height: none; }
+mark { border-radius: .25rem; padding: 0 .15rem; color: #1f1724; }
+mark.tok { background: #c9f0ea; outline: 2px solid var(--teal); }
+mark.flag { background: #ffd2cc; outline: 2px dashed var(--red); }
+mark.merged { background: #fff0a8; outline: 2px solid var(--focus); }
+mark.missing { background: #ffd2cc; outline: 2px solid var(--red); }
+mark.unv { background: #ffd2cc; font-weight: 700; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+.credit { color: var(--muted); font-size: .92rem; }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+@media print {
+  #option-c .btn, #option-c form, #option-c fieldset, #haiku-preview-wrap, .crisis { display: none; }
+}
