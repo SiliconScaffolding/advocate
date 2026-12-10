@@ -460,6 +460,16 @@ def oops(exc):
 if __name__ == "__main__":
     from waitress import serve
     port = int(os.environ.get("PORT", "4996"))
+    # ⏰ the crisis lines (site + system prompt) carry a review-by date
+    try:
+        import sys
+        sys.path.insert(0, os.path.dirname(HERE))
+        from crisis_lines import REVIEW_BY, VERIFIED_ON
+        if time.strftime("%Y-%m-%d") > REVIEW_BY:
+            log.warning("CRISIS LINES DUE FOR REVIEW: review by %s, last verified %s (crisis_lines.py)",
+                        REVIEW_BY, VERIFIED_ON)
+    except ImportError:
+        log.warning("crisis_lines.py not found; can't check its review date")
     log.info("listening on 127.0.0.1:%d (key file %s)", port,
              "present" if read_key()[0] else "absent")
     serve(app, host="127.0.0.1", port=port, threads=8, ident=None)

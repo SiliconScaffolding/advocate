@@ -194,6 +194,83 @@ function type(w, el, value) {
     ok(!fs.readFileSync(path.join(SITE, file), "utf8").includes("haiku.js"), "no haiku.js on " + file);
   }
 
+  // 13. 🆘 Crisis path: ambiguous -> one question -> "I'm safe" resends with the one line -> letter.
+  {
+    const r = await load("debt-validation.html", "on");
+    const panel = r.d.getElementById("human-now");
+    ok(panel && !panel.open, "crisis panel present and closed by default");
+    ok(r.d.getElementById("crisis-country").value === "US", "US page starts on US lines");
+    const visible = () => Array.from(r.d.querySelectorAll("#crisis-countries .country")).filter((c) => !c.hidden).map((c) => c.getAttribute("data-country"));
+    ok(visible().join() === "US", "only the chosen country shows: " + visible());
+    const hrefs = Array.from(panel.querySelectorAll("a")).map((a) => a.getAttribute("href"));
+    ok(hrefs.includes("tel:911") && hrefs.includes("sms:988") && hrefs.includes("tel:988") && hrefs.includes("sms:741741?&body=HOME"), "US links: 911, 988 call+text, 741741");
+    ok(hrefs.some((h) => decodeURIComponent(h) === "sms:?&body=I'm having a rough night and could use a human. Can you text or call me?"), "text-a-person sms: button pre-filled");
+    ok(hrefs.some((h) => h.startsWith("mailto:?subject=")), "email option is a mailto: (person's own app)");
+    ok(hrefs.every((h) => /^(tel:|sms:|mailto:|https:\/\/)/.test(h)), "panel links are tel/sms/mailto/https only");
+    ok(/not a crisis line/.test(panel.textContent) && /peer support, not crisis counseling/.test(panel.textContent), "panel says plainly: not a crisis line, peer support");
+    ok(/a person you trust who is not part of the danger/i.test(panel.textContent), "Grok's wording");
+    const writes = () => r.sent.filter((s) => s.url === "/api/write");
+    r.d.getElementById("haiku-preview-btn").click();
+    r.w.__nextLetter = { status: "done", letter: "[[ASK_FIRST]]\nBefore I write anything: did you mean this claim, or something bigger?", sources: [] };
+    r.d.getElementById("haiku-send").click();
+    await wait(50);
+    ok(!r.d.getElementById("haiku-checkin").hidden && r.d.getElementById("haiku-result").hidden, "ambiguous: check-in shown, no letter");
+    ok(!r.d.getElementById("haiku-checkin-text").textContent.includes("[[ASK_FIRST]]"), "marker stripped");
+    ok(!panel.open, "ambiguous: panel not forced open");
+    const first = JSON.parse(writes()[0].opts.body).message;
+    r.w.__nextLetter = { status: "done", letter: "Dear collector, ... {{MY_NAME}}", sources: [] };
+    r.d.getElementById("checkin-safe").click();
+    await wait(50);
+    const second = JSON.parse(writes()[1].opts.body).message;
+    const line = JSON.parse(r.d.getElementById("prompt-data").textContent).checkin_line;
+    ok(second === first + "\n\n" + line, "\"I'm safe\" resends the same message plus exactly one line");
+    ok(r.d.getElementById("checkin-safe-note").textContent.includes(line), "the added line is shown before sending");
+    ok(!r.d.getElementById("haiku-result").hidden && r.d.getElementById("haiku-checkin").hidden, "back to the letter");
+
+    // "It's something bigger" opens the panel, default order, sends nothing.
+    r.d.getElementById("haiku-preview-btn").click();
+    r.w.__nextLetter = { status: "done", letter: "[[ASK_FIRST]]\nDid you mean the claim?", sources: [] };
+    r.d.getElementById("haiku-send").click();
+    await wait(50);
+    const n = writes().length;
+    r.d.getElementById("checkin-bigger").click();
+    ok(panel.open && !panel.classList.contains("imminent") && writes().length === n, "something bigger: panel opens, nothing sent");
+
+    // Clear signal: SAFETY_FIRST opens the panel with the emergency number leading, no letter.
+    panel.open = false;
+    r.w.__nextLetter = { status: "done", letter: "[[SAFETY_FIRST]]\nI'm really glad you told me. I'm an AI...", sources: [] };
+    r.d.getElementById("haiku-preview-btn").click();
+    r.d.getElementById("haiku-send").click();
+    await wait(50);
+    ok(panel.open && panel.classList.contains("imminent"), "clear signal: panel open, emergency first");
+    ok(!r.d.getElementById("haiku-safety").hidden && r.d.getElementById("haiku-result").hidden && r.d.getElementById("haiku-checkin").hidden, "clear signal: her words, no letter, no question");
+    ok(!r.d.getElementById("haiku-safety-text").textContent.includes("[[SAFETY_FIRST]]"), "marker stripped (safety)");
+    ok(r.w.localStorage.getItem("advocate.private.v1") === null || !r.w.localStorage.getItem("advocate.private.v1").includes("crisis"), "nothing about the crisis path stored");
+    ok(!Object.keys(r.w.localStorage).some((k) => /crisis|country/i.test(k)), "country pick not stored");
+  }
+  // 14. World page: typed country picks the checked lines; unknown -> Somewhere else.
+  {
+    const r = await load("world-housing.html", "no_key", { "advocate.v1": JSON.stringify({ shared: { country: "New Zealand" }, prompts: {} }) });
+    ok(r.d.getElementById("crisis-country").value === "NZ", "typed New Zealand -> NZ lines");
+    const r2 = await load("world-housing.html", "no_key", { "advocate.v1": JSON.stringify({ shared: { country: "Germany" }, prompts: {} }) });
+    ok(r2.d.getElementById("crisis-country").value === "ELSEWHERE", "unchecked country -> Somewhere else");
+    const els = r2.d.querySelector('.country[data-country="ELSEWHERE"]');
+    ok(els && !els.hidden && els.innerHTML.includes("findahelpline.com"), "Somewhere else -> findahelpline.com");
+    ok(!r2.d.getElementById("human-now").closest("#haiku-on"), "crisis panel visible even while Option C is off");
+  }
+  // 15. Every number in crisis_lines.py is in the system prompt, and the prompt carries the dates.
+  {
+    const sp = fs.readFileSync(path.join(__dirname, "system_prompt.txt"), "utf8");
+    const cl = fs.readFileSync(path.join(__dirname, "..", "crisis_lines.py"), "utf8");
+    const verified = /VERIFIED_ON = "([\d-]+)"/.exec(cl)[1], review = /REVIEW_BY = "([\d-]+)"/.exec(cl)[1];
+    ok(sp.includes(verified) && sp.includes(review), "system prompt carries the verified + review dates");
+    for (const m of cl.matchAll(/label="([^"]+)"/g)) {
+      const nums = m[1].match(/\d[\d ]*\d|\d/g) || [];
+      nums.forEach((num) => ok(sp.includes(num.trim()), "system prompt has " + num.trim() + " (" + m[1] + ")"));
+    }
+    for (const m of cl.matchAll(/emergency="([^"]+)"/g)) { ok(sp.includes("emergency " + m[1]), "system prompt has emergency " + m[1]); }
+    ok(!/support@/.test(sp) && !fs.readdirSync(path.join(SITE, "p")).some((f) => fs.readFileSync(path.join(SITE, "p", f), "utf8").includes("support@")), "no server email anywhere");
+  }
   console.log(passes + " passed, " + failures + " failed");
   process.exit(failures ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

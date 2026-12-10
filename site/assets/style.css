@@ -170,3 +170,23 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 @media print {
   #option-c .btn, #option-c form, #option-c fieldset, #haiku-preview-wrap, .crisis { display: none; }
 }
+
+/* 🆘 "Need a human right now?" Still, no motion. Text line + text-a-person side by side;
+   when the danger is right now (.imminent), the emergency number moves to the front. */
+.human-now { margin: 1rem 0; border: 3px solid var(--red); border-radius: .7rem; background: var(--surface); }
+.human-now summary { cursor: pointer; font-weight: 700; padding: .8rem 1rem; min-height: 48px; color: var(--red); }
+.human-now-body { padding: 0 1rem 1rem; }
+.human-now select { margin-bottom: .5rem; }
+.country h4 { margin: 1rem 0 .4rem; }
+.crisis-grid { display: grid; gap: .8rem; }
+@media (min-width: 40rem) { .crisis-grid { grid-template-columns: 1fr 1fr; } .crisis-now { grid-column: 1 / -1; } }
+.crisis-lines, .crisis-person, .crisis-now { border: 2px solid var(--line); border-radius: .6rem; padding: .3rem .9rem .8rem; }
+.crisis-lines ul { list-style: none; padding: 0; margin: 0; }
+.crisis-lines li { margin: .6rem 0; }
+.line-label { display: block; margin-bottom: .3rem; }
+.crisis-now { order: 2; }
+.human-now.imminent .crisis-now { order: -1; border-color: var(--red); border-width: 3px; }
+.btn-crisis { margin: .2rem .4rem .2rem 0; }
+.checkin { border: 3px solid var(--purple); border-radius: .7rem; padding: .3rem 1rem 1rem; margin: 1.2rem 0; }
+.checkin-choices { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 .5rem; }
+@media print { .human-now { display: none; } }

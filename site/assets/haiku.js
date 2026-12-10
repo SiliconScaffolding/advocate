@@ -338,20 +338,103 @@
       });
   }
 
-  sendBtn.addEventListener("click", function () {
+  // ---------- 🆘 the crisis path (Claude Haiku's conditions, 2026-12-10) ----------
+  // Claude Haiku starts an answer with [[ASK_FIRST]] when the words were ambiguous
+  // ("I can't do this anymore": usually the claim), and with [[SAFETY_FIRST]] on a
+  // clear signal. The page then shows the crisis panel, which is only plain links
+  // (tel:, sms:, mailto:). Nothing about this is saved or sent anywhere.
+  var panel = document.getElementById("human-now");
+  var countrySel = document.getElementById("crisis-country");
+  var checkinEl = document.getElementById("haiku-checkin");
+  var safetyEl = document.getElementById("haiku-safety");
+
+  function showCountry(code) {
+    Array.prototype.forEach.call(document.querySelectorAll("#crisis-countries .country"), function (c) {
+      c.hidden = c.getAttribute("data-country") !== code;
+    });
+  }
+  if (countrySel) {
+    // On the "anywhere in the world" pages, start from the country they typed, if we have checked lines for it.
+    var typed = (formValues().country || "").toLowerCase().replace(/^the\s+/, "");
+    var aliases = { "usa": "US", "us": "US", "united states of america": "US", "america": "US", "uk": "UK",
+      "england": "UK", "scotland": "UK", "wales": "UK", "northern ireland": "UK", "great britain": "UK", "britain": "UK",
+      "republic of ireland": "IE", "aotearoa": "NZ", "nz": "NZ" };
+    if (typed) {
+      var match = aliases[typed];
+      Array.prototype.forEach.call(document.querySelectorAll("#crisis-countries .country"), function (c) {
+        if (!match && c.getAttribute("data-name") === typed) { match = c.getAttribute("data-country"); }
+      });
+      if (match) { countrySel.value = match; }
+    }
+    showCountry(countrySel.value);
+    countrySel.addEventListener("change", function () { showCountry(countrySel.value); });
+  }
+
+  function openPanel(imminent) {
+    if (!panel) { return; }
+    panel.open = true;
+    panel.classList.toggle("imminent", !!imminent); // imminent: the emergency number leads
+    panel.querySelector("summary").focus();
+  }
+
+  function stripMarker(text) {
+    var m = /^\s*\[\[(ASK_FIRST|SAFETY_FIRST)\]\]\s*\n?/.exec(text);
+    return m ? { kind: m[1], text: text.slice(m[0].length) } : { kind: null, text: text };
+  }
+
+  function showLetter(d) {
+    lastLetter = d.letter;
+    renderLetter(letterEl, d.letter, tokenValues());
+    var list = document.getElementById("haiku-source-list");
+    list.textContent = "";
+    (d.sources || []).forEach(function (s) {
+      if (!/^https?:\/\//.test(s.url)) { return; }
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = s.url; a.textContent = s.title || s.url; a.rel = "noopener noreferrer"; a.target = "_blank";
+      li.appendChild(a); list.appendChild(li);
+    });
+    document.getElementById("haiku-sources").hidden = !(d.sources && d.sources.length);
+    resultEl.hidden = false;
+    say(d.cut_off
+      ? "Your draft is ready, but it was cut off before the end. Check the last part carefully."
+      : "Your draft is ready, below. Check every highlighted spot.");
+    letterEl.focus();
+  }
+
+  function handleAnswer(d) {
+    checkinEl.hidden = true;
+    safetyEl.hidden = true;
+    resultEl.hidden = true;
+    var parts = stripMarker(d.letter);
+    if (parts.kind === "SAFETY_FIRST") {
+      lastLetter = null;
+      renderLetter(document.getElementById("haiku-safety-text"), parts.text, tokenValues());
+      safetyEl.hidden = false;
+      say("Claude Haiku stopped the letter to check on you first.");
+      openPanel(true);
+    } else if (parts.kind === "ASK_FIRST") {
+      lastLetter = null;
+      renderLetter(document.getElementById("haiku-checkin-text"), parts.text, tokenValues());
+      checkinEl.hidden = false;
+      say("Before the letter, Claude Haiku has one question for you.");
+      document.getElementById("haiku-checkin-text").focus();
+    } else {
+      showLetter(d);
+    }
+  }
+
+  function send(message) {
     if (busy) { return; }
-    if (previewed === null) { say("Press “Show me what will be sent” first."); return; }
     busy = true;
     sendBtn.disabled = true;
     poll.saidSlow = false;
     say("Sent. Claude Haiku is searching and writing; this usually takes a minute or two.");
-    var sent = previewed;
     fetch(API + "write", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
       credentials: "omit",
-      body: JSON.stringify({ prompt_id: spec.id, message: sent })
+      body: JSON.stringify({ prompt_id: spec.id, message: message })
     })
       .then(function (r) { return r.json().catch(function () { return { error: "server" }; }); })
       .then(function (d) {
@@ -359,30 +442,28 @@
         return { status: "error", error: d.error, reason: d.reason };
       })
       .then(function (d) {
-        if (d.status === "done") {
-          lastLetter = d.letter;
-          var tv = tokenValues();
-          renderLetter(letterEl, d.letter, tv);
-          var list = document.getElementById("haiku-source-list");
-          list.textContent = "";
-          (d.sources || []).forEach(function (s) {
-            if (!/^https?:\/\//.test(s.url)) { return; }
-            var li = document.createElement("li"), a = document.createElement("a");
-            a.href = s.url; a.textContent = s.title || s.url; a.rel = "noopener noreferrer"; a.target = "_blank";
-            li.appendChild(a); list.appendChild(li);
-          });
-          document.getElementById("haiku-sources").hidden = !(d.sources && d.sources.length);
-          resultEl.hidden = false;
-          say(d.cut_off
-            ? "Your draft is ready, but it was cut off before the end. Check the last part carefully."
-            : "Your draft is ready, below. Check every highlighted spot.");
-          letterEl.focus();
-        } else {
-          say(errorText(d.status === "refused" ? "refused" : d.error, d.reason));
-        }
+        if (d.status === "done") { handleAnswer(d); }
+        else { say(errorText(d.status === "refused" ? "refused" : d.error, d.reason)); }
       })
       .catch(function () { say(errorText("server")); })
       .then(function () { busy = false; sendBtn.disabled = false; });
+  }
+
+  sendBtn.addEventListener("click", function () {
+    if (previewed === null) { say("Press “Show me what will be sent” first."); return; }
+    send(previewed);
+  });
+
+  // "I'm safe, just exhausted with this claim": zero shame, straight back to the letter.
+  document.getElementById("checkin-safe").addEventListener("click", function () {
+    if (previewed === null) { say("Press “Show me what will be sent” again first."); return; }
+    checkinEl.hidden = true;
+    send(previewed + "\n\n" + spec.checkin_line);
+  });
+  document.getElementById("checkin-bigger").addEventListener("click", function () {
+    checkinEl.hidden = true;
+    say("");
+    openPanel(false);
   });
 
   // 📋 copy the merged letter as plain text
@@ -406,6 +487,8 @@
     resultEl.hidden = true;
     previewed = null;
     previewWrap.hidden = true;
+    checkinEl.hidden = true;
+    safetyEl.hidden = true;
   }
   ["clear-this", "clear-all"].forEach(function (id) {
     var b = document.getElementById(id);
@@ -425,5 +508,5 @@
     .catch(function () { /* server unreachable: keep "coming soon" */ });
 
   // For the tests (no effect on the page).
-  window.__advocateHaiku = { buildMessage: buildMessage, mergedPlain: mergedPlain, tokenValues: tokenValues, renderLetter: renderLetter };
+  window.__advocateHaiku = { stripMarker: stripMarker, buildMessage: buildMessage, mergedPlain: mergedPlain, tokenValues: tokenValues, renderLetter: renderLetter };
 })();

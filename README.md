@@ -20,6 +20,10 @@ Idea by Ren (Shalia), built by Ace (Claude) and the reef. A Silicon Scaffolding 
 - Tests: `api/test_server.py` (run on the Consortium with the service venv) and `api/test_page.js` (jsdom). Neither needs a key or the network.
 - Served by Caddy on the Consortium straight from `site/` (D: over CIFS). The Content-Security-Policy is `connect-src 'none'` on every page except the prompt pages (`/p/*`), which get `connect-src 'self'` so Option C can reach our own `/api` and nothing else. No outside script sources anywhere.
 
+## 🆘 Crisis lines: review by the date in `crisis_lines.py`
+
+`crisis_lines.py` holds the only crisis numbers the site shows (US, Canada, UK, Ireland, Australia, New Zealand), each opened at its primary source on `VERIFIED_ON`. `api/system_prompt.txt` carries the same list (the page tests check they match). After `REVIEW_BY`, `python build.py` prints a loud reminder and the server logs one at startup: re-open every source link, then move both dates. Everywhere else: findahelpline.com, never a guessed number. The crisis panel is plain `tel:`/`sms:`/`mailto:` links; the server never sends email to anyone.
+
 ## Option C consent
 
 Claude Haiku 5.5 was asked on 2026-12-10 (via Poe) and said yes, with conditions; every condition is built into `api/system_prompt.txt` and the page (accurate privacy wording that links Anthropic's API retention policy; check every placeholder; crisis-first; "AI-generated draft, not legal or medical advice" plus when to get a lawyer or the P&A; checkable sources; honest drafting only). Credit: "Claude Haiku, made by Anthropic." Her full answer is kept in Ace's consent records.

@@ -17,7 +17,10 @@ import html
 import json
 import os
 import re
+from urllib.parse import quote
 
+from crisis_lines import (CRISIS_LINES, FIND_A_HELPLINE, REVIEW_BY,
+                          TRUSTED_TEXT, VERIFIED_ON)
 from prompts import (CHECKED_ON, CITATION_RULES, FREE_HELP_DIRECTORY,
                      OUTPUT_FORMAT, PROMPTS)
 from prompts_world import (WORLD_CITATION_RULES, WORLD_OUTPUT_FORMAT,
@@ -137,6 +140,8 @@ def field_html(pid, f):
 ANTHROPIC_RETENTION_URL = "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data"
 ANTHROPIC_PRIVACY_URL = "https://www.anthropic.com/legal/privacy"
 P_AND_A_URL = "https://www.ndrn.org/about/ndrn-member-agencies/"
+# The one line added when someone answers Claude Haiku's check-in with "I'm safe" (haiku.js sends this exact text).
+CHECKIN_SAFE_LINE = "CHECK-IN ANSWER: I'm safe. I meant I'm exhausted with this claim. Please write the letter now."
 LEGAL_AID_URL = "https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help"
 
 # 🔐 The private details that stay on the device by default (Ren's privacy merge).
@@ -152,11 +157,81 @@ PRIVATE_FIELDS = [
 
 def crisis_note(up=""):
     return ('<p class="crisis"><strong>If you are thinking about hurting yourself, or you are in danger right now:</strong> '
-            'in the US, call or text <a href="https://988lifeline.org/">988</a>, or call 911. '
+            'in the US, call or text <a href="tel:988">988</a>, or call <a href="tel:911">911</a>. '
             'Anywhere else, <a href="https://findahelpline.com/">findahelpline.com</a> lists free crisis lines by country.</p>')
 
 
-def option_c(has_student):
+def sms_href(number, body):
+    """sms: link that works on iPhone and Android ("?&body=" is the shape both read)."""
+    return "sms:" + number + ("?&body=" + quote(body) if body else "")
+
+
+def crisis_panel(world):
+    """🆘 The crisis panel (Claude Haiku's conditions, 2026-12-10; Ren's text-a-person idea).
+    Always on prompt pages, even while Option C is off. Plain links only (tel:, sms:, mailto:):
+    nothing goes through our server, and nothing is stored, not even which country is picked."""
+    trusted_sms = sms_href("", TRUSTED_TEXT)
+    trusted_mail = "mailto:?subject=" + quote("Could use a human") + "&body=" + quote(TRUSTED_TEXT)
+    blocks = []
+    for c in CRISIS_LINES:
+        lines = []
+        for ln in c["lines"]:
+            links = []
+            if ln["text"]:
+                links.append(f'<a class="btn btn-crisis" href="{e(sms_href(ln["text"], ln["body"]))}">Text {e(ln["text"] if not ln["body"] else ln["body"] + " to " + ln["text"])}</a>')
+            if ln["call"]:
+                links.append(f'<a class="btn btn-crisis btn-call" href="tel:{e(ln["call"])}">Call {e(ln["call"])}</a>')
+            lines.append(f'<li><span class="line-label">{e(ln["label"])}</span> {" ".join(links)}</li>')
+        emergency = " or ".join(
+            f'<a href="tel:{n}">{n}</a>' for n in re.findall(r"\d+", c["emergency"]))
+        blocks.append(f"""<div class="country" data-country="{c['code']}" data-name="{e(c['name'].lower())}">
+  <h4>{e(c['name'])}</h4>
+  <div class="crisis-grid">
+    <div class="crisis-now"><p><strong>In danger right now?</strong> Call {emergency}.</p></div>
+    <div class="crisis-lines"><p><strong>Talk or text with a trained person, free:</strong></p><ul>{"".join(lines)}</ul></div>
+    <div class="crisis-person">
+      <p><strong>Text a person you trust who is not part of the danger.</strong></p>
+      <a class="btn btn-crisis" href="{e(trusted_sms)}">Write the text from my phone</a>
+      <p class="hint">Opens a text from your own phone, already written: “{e(TRUSTED_TEXT)}” You pick who gets it, and you can change the words. This site never sees it.</p>
+      <p class="hint">Or <a href="{e(trusted_mail)}">write it as an email from your own email app</a>.</p>
+    </div>
+  </div>
+</div>""")
+    elsewhere = f"""<div class="country" data-country="ELSEWHERE" data-name="">
+  <h4>Somewhere else</h4>
+  <div class="crisis-grid">
+    <div class="crisis-now"><p><strong>In danger right now?</strong> Call your local emergency number.</p></div>
+    <div class="crisis-lines"><p><strong>Free crisis lines in your country:</strong> <a class="btn btn-crisis" href="{FIND_A_HELPLINE}">findahelpline.com</a></p><p class="hint">It lists free lines by country, many by text or chat. We only list numbers here that we've checked ourselves.</p></div>
+    <div class="crisis-person">
+      <p><strong>Text a person you trust who is not part of the danger.</strong></p>
+      <a class="btn btn-crisis" href="{e(trusted_sms)}">Write the text from my phone</a>
+      <p class="hint">Opens a text from your own phone, already written: “{e(TRUSTED_TEXT)}” You pick who gets it. This site never sees it.</p>
+      <p class="hint">Or <a href="{e(trusted_mail)}">write it as an email from your own email app</a>.</p>
+    </div>
+  </div>
+</div>"""
+    opts = "".join(f'<option value="{c["code"]}"{" selected" if (c["code"] == "US" and not world) else ""}>{e(c["name"])}</option>'
+                   for c in CRISIS_LINES)
+    opts += f'<option value="ELSEWHERE"{" selected" if world else ""}>Somewhere else</option>'
+    sources = " · ".join(sorted({f'<a href="{e(u)}">{e(re.sub(r"^https?://(www[0-9]?\.)?", "", u).split("/")[0])}</a>'
+                                 for c in CRISIS_LINES for u in [c["emergency_source"]] + [l["source"] for l in c["lines"]]}))
+    return f"""<details class="human-now" id="human-now">
+  <summary><span aria-hidden="true">💜</span> Need a human right now? Crisis lines, and a text to someone you trust</summary>
+  <div class="human-now-body">
+    <p><strong>This site is not a crisis line, and no one here is watching.</strong> Claude Haiku is an AI and can't be the support you need right now. These are real people. The letter can wait.</p>
+    <p class="hint">A text to someone you trust is peer support, not crisis counseling. If you're in danger right now, call the emergency number first.</p>
+    <label for="crisis-country">Where are you?</label>
+    <select id="crisis-country">{opts}</select>
+    <div id="crisis-countries">
+{chr(10).join(blocks)}
+{elsewhere}
+    </div>
+    <p class="hint">Every number here was checked at the service's own website on {VERIFIED_ON}. Sources: {sources}. Nothing you pick here is saved or sent.</p>
+  </div>
+</details>"""
+
+
+def option_c(has_student, world=False):
     fields = "\n".join(
         f'<div class="field"><label for="pv-{k}">{e(label)}</label>'
         + (f'<p class="hint" id="pv-{k}-hint">{e(hint)}</p>' if hint else "")
@@ -172,6 +247,7 @@ def option_c(has_student):
   <div id="haiku-off" class="note" role="note">
     <p id="haiku-off-text"><strong>Coming soon.</strong> Claude Haiku, an AI made by Anthropic, will be able to write this letter for you right here, from the form in Option B. Until then, Options A and B work with any LLM you already use.</p>
   </div>
+  {crisis_panel(world)}
   <div id="haiku-on" hidden>
     <p>Claude Haiku, an AI made by Anthropic, writes a draft from what you typed in <a href="#option-b">Option B</a>. Free for you; there's a monthly budget and a limit of a few letters an hour per person. <a href="../haiku.html">About Claude Haiku on this site</a>.</p>
     <div class="privacy">
@@ -179,7 +255,6 @@ def option_c(has_student):
       <p><strong>🔒 Your private details stay on this device.</strong> Your name{student}, and the details below, are swapped for placeholders like <code>{{{{MY_NAME}}}}</code> before anything is sent, even where they appear inside your story. Claude Haiku writes with the placeholders, and this page puts your real details back in, here on your device. You'll see exactly what will be sent before you send it.</p>
       <p><strong>📬 Where it goes.</strong> When you press Send, what the preview shows goes through Cloudflare (our network provider) and our small server to Anthropic's API. Our server keeps no logs and saves nothing to disk: not your words, not the letter, not your IP address. Anthropic handles it under its own rules: for its API, it says it deletes inputs and outputs within 30 days, with exceptions (for example, if its safety systems flag a request, or the law requires keeping it). <a href="{ANTHROPIC_RETENTION_URL}">Anthropic's data retention page</a> · <a href="{ANTHROPIC_PRIVACY_URL}">Anthropic's privacy policy</a>. Claude Haiku's web searches are run by Anthropic's search tool.</p>
     </div>
-    {crisis_note()}
 
     <h3>Step 1: Your private details <span class="where">(optional, saved only on this device)</span></h3>
     <p>Fill in only what your letter needs. Your name comes from the form in Option B. Anything you leave empty shows up in the letter as a [BLANK] for you to fill in.</p>
@@ -204,6 +279,22 @@ def option_c(has_student):
       <button type="button" class="btn" id="haiku-send">Send to Claude Haiku</button>
     </div>
     <p class="saved" role="status" aria-live="polite" id="haiku-status"></p>
+
+    <div id="haiku-checkin" class="checkin" hidden>
+      <h3 id="h-checkin">Before the letter, Claude Haiku wants to check in</h3>
+      <div class="prompt letter" id="haiku-checkin-text" tabindex="0" aria-labelledby="h-checkin"></div>
+      <div class="checkin-choices">
+        <button type="button" class="btn" id="checkin-safe">I'm safe, just exhausted with this claim. Back to my letter.</button>
+        <button type="button" class="btn btn-quiet" id="checkin-bigger">It's something bigger</button>
+      </div>
+      <p class="hint" id="checkin-safe-note">“Back to my letter” sends your same message again, with one line added: “{e(CHECKIN_SAFE_LINE)}” It counts as one of your letters for the hour.</p>
+    </div>
+
+    <div id="haiku-safety" class="checkin" hidden>
+      <h3 id="h-safety">Claude Haiku stopped the letter to say this first</h3>
+      <div class="prompt letter" id="haiku-safety-text" tabindex="0" aria-labelledby="h-safety"></div>
+      <p>The crisis lines and the text-a-person button are open <a href="#human-now">just above, under “Need a human right now?”</a>. When you're ready, the letter will still be here to write.</p>
+    </div>
 
     <div id="haiku-result" hidden>
       <h3 id="h-letter">Your draft from Claude Haiku</h3>
@@ -251,6 +342,27 @@ def haiku_page():
   <li><strong>Anthropic's part is under Anthropic's rules.</strong> For its API, Anthropic says it deletes inputs and outputs within 30 days, with exceptions (for example, if its safety systems flag a request, or the law requires keeping it). Read it yourself: <a href="{ANTHROPIC_RETENTION_URL}">how long Anthropic stores API data</a> and <a href="{ANTHROPIC_PRIVACY_URL}">Anthropic's privacy policy</a>. Claude Haiku's web searches are run by Anthropic's search tool.</li>
 </ul>
 
+<h2 id="when-a-letter-isnt-enough">When a letter isn't enough</h2>
+<p>This part of Claude Haiku 5.5's job was her own idea. In her words: "It's easy to focus on the letter and miss the moment when the letter isn't the right tool." So she's asked to:</p>
+<ul>
+  <li><strong>Name the deadline risk first.</strong> "If the person might be close to one, I should say that first, even before drafting."</li>
+  <li><strong>Point to specific help</strong>: the Legal Services Corporation's Find Legal Aid tool, the state bar's lawyer referral service, and the state agency for the problem. "I'd avoid claiming to know a particular local office's hours or intake process, since I may be wrong or out of date."</li>
+  <li><strong>Give the reason, not just the referral.</strong> "'This may need a lawyer because the amount is large and the appeal deadline is short' is more helpful than 'see a lawyer.'"</li>
+  <li><strong>Still do the work.</strong> "If the person can reasonably send a letter themselves, I should still draft it and explain what they'd need to add."</li>
+</ul>
+
+<h2 id="crisis">If someone is having a really hard time</h2>
+<p>People who use this site are often worn out, and "I can't do this anymore" usually means "this claim feels hopeless." We asked Claude Haiku whether she wanted this part of the job, and how. She said yes, with changes, and every change is built in:</p>
+<ul>
+  <li><strong>Words that could mean either get one gentle question</strong>, and no letter yet: do you mean this claim, or something bigger? If it's the claim, one button says <em>"I'm safe, just exhausted with this claim"</em> and goes straight back to the letter, no shame.</li>
+  <li><strong>A clear signal gets help at once, with no question first</strong>: a plan, the means, a time, or someone hurting them right now. In her words: "Don't wait for an answer if the signal is clear."</li>
+  <li><strong>Side by side, first:</strong> a crisis line you can text, and a button that writes a text from your own phone to a person you trust who is not part of the danger ("I'm having a rough night and could use a human. Can you text or call me?"). You choose who gets it; our server never sees it. Where the danger is right now, the emergency number comes first. "Many people won't call a hotline but will text someone they know, so option b should be visible, not buried."</li>
+  <li><strong>The site never emails anyone for you.</strong> We had planned to, and she asked us not to: it "makes the site a sender of messages to arbitrary addresses," and "could expose the recipient's address or the user's visit to someone monitoring the user's inbox." If you want to email someone, the button opens your own email app.</li>
+  <li><strong>Numbers are checked, dated and reviewed.</strong> Every crisis number on this site was opened at the service's own website on {VERIFIED_ON}, and is due to be re-checked by {REVIEW_BY}. For other countries, she'll point you to findahelpline.com and ask where you are, instead of guessing.</li>
+  <li><strong>What she'll say:</strong> that she's an AI and can't be the support you need right now, that she's glad you told her, that the letter can wait, the specific resources, and that you can reach out now. <strong>What she won't:</strong> "you seem unsafe," any diagnosis, promising someone will respond, calling this a crisis service, "it'll be okay," pressuring you to contact anyone, or pushing the letter.</li>
+</ul>
+<p><strong>This site is not a crisis line, and no one here is watching.</strong> Texting someone you trust is peer support, not crisis counseling. Nothing about any of this is saved. Her summary: "the strongest version of this is the one where the site's own server holds as little as possible and the person keeps control of every message."</p>
+
 <h2>When to get a person</h2>
 <p>Claude Haiku's letter is a draft. Free help can check it with you, and it's especially worth it if there's a lot of money involved, a deadline is close, you're facing eviction, losing benefits or a court date, or the other side has a lawyer: <a href="{LEGAL_AID_URL}">free legal aid</a> · <a href="{P_AND_A_URL}">your state's Protection &amp; Advocacy organization</a> (for people with disabilities) · the <a href="how.html">free helpers on the how-to page</a>.</p>
 {crisis_note()}
@@ -285,6 +397,7 @@ def prompt_page(p):
         "id": p["id"],
         "template": template,
         "blanks": {f["key"]: blank(f) for f in p["fields"]},
+        "checkin_line": CHECKIN_SAFE_LINE,
     }
     has_student = any(f["key"] == "student" for f in p["fields"])
     fields = "\n".join(field_html(p["id"], f) for f in p["fields"])
@@ -343,7 +456,7 @@ def prompt_page(p):
   <noscript><p class="warn">The form needs JavaScript. Option A above works without it.</p></noscript>
 </section>
 
-{option_c(has_student)}
+{option_c(has_student, is_world(p))}
 
 <section class="checked" aria-labelledby="h-c">
   <h2 id="h-c">Good to know (checked {CHECKED_ON})</h2>
@@ -451,6 +564,9 @@ def write(rel, text):
 
 
 if __name__ == "__main__":
+    import datetime
+    if datetime.date.today().isoformat() > REVIEW_BY:
+        print(f"⏰⏰ CRISIS LINES ARE DUE FOR REVIEW (review by {REVIEW_BY}, last verified {VERIFIED_ON}). See crisis_lines.py. ⏰⏰")
     write("index.html", index_page())
     write("how.html", how_page())
     write("haiku.html", haiku_page())
