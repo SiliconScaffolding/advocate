@@ -15,6 +15,13 @@ import re
 
 from prompts import (CHECKED_ON, CITATION_RULES, FREE_HELP_DIRECTORY,
                      OUTPUT_FORMAT, PROMPTS)
+from prompts_world import (WORLD_CITATION_RULES, WORLD_OUTPUT_FORMAT,
+                           WORLD_PROMPTS)
+
+
+def is_world(p):
+    """🌍 Global prompts have ids starting with world-."""
+    return p["id"].startswith("world-")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "site")
@@ -32,6 +39,12 @@ def blank(field):
 def full_template(p):
     """The whole prompt: body + free help + citation rules + output format."""
     help_lines = "\n".join("- " + h for h in p["free_help"])
+    if is_world(p):
+        return (p["body"].strip()
+                + "\n\nFREE HELP: please find the free help for my situation in MY country (and region), with links or phone numbers. Look for:\n"
+                + help_lines
+                + "\n\n" + WORLD_CITATION_RULES
+                + "\n\n" + WORLD_OUTPUT_FORMAT)
     return (p["body"].strip()
             + "\n\nFREE HELP: please name the free help for my situation in my state, with links or phone numbers, including:\n"
             + help_lines
@@ -44,7 +57,21 @@ def fill_blanks(template, fields):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: blank(by_key[m.group(1)]), template)
 
 
-def page(title, body, desc, depth=0):
+def banner(up, world):
+    """🌍 The note at the top of every page (Ren, 12/10 11:34). A still box, no motion."""
+    if world:
+        text = ("<strong>These prompts work anywhere in the world.</strong> Your LLM is asked to find "
+                "the laws, agencies and free help for <em>your</em> country. Looking for the US prompts? "
+                f'<a href="{up}index.html#us">They\'re on the home page</a>.')
+    else:
+        text = ("<strong>Right now these prompts are built around US law.</strong> If you're elsewhere, try the "
+                f'<a href="{up}index.html#world">“Anywhere in the world” prompts</a> below; '
+                "the problem is often the same even when the law is different.")
+    return (f'<div class="banner" role="note"><span class="banner-icon" aria-hidden="true">🌍</span>'
+            f"<p>{text}</p></div>")
+
+
+def page(title, body, desc, depth=0, world=False):
     up = "../" * depth
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -64,6 +91,7 @@ def page(title, body, desc, depth=0):
   <nav aria-label="Site"><a href="{up}index.html">All prompts</a> <a href="{up}how.html">How to use this</a></nav>
 </header>
 <main id="main">
+{banner(up, world)}
 {body}
 </main>
 <footer>
@@ -104,10 +132,19 @@ def prompt_page(p):
         "blanks": {f["key"]: blank(f) for f in p["fields"]},
     }
     fields = "\n".join(field_html(p["id"], f) for f in p["fields"])
-    checked = "\n".join(
+    checked_items = "\n".join(
         f'<li>{e(text)} <a href="{e(url)}">Source</a></li>' for text, url in p["checked"])
+    if is_world(p):
+        lead = ("This prompt works in any country, so the law comes from your LLM's search, not from us. "
+                "Check the links they give you.")
+        if checked_items:
+            lead += f" The few facts this page states itself, we opened at the official source on {CHECKED_ON}:"
+    else:
+        lead = (f"We opened the official source for each of these on {CHECKED_ON}. "
+                "Rules change; every prompt asks your LLM to re-check what they cite.")
+    checked = f"<p>{lead}</p>" + (f"<ul>{checked_items}</ul>" if checked_items else "")
     body = f"""
-<p class="crumb"><a href="../index.html">← All prompts</a></p>
+<p class="crumb"><a href="../index.html#{'world' if is_world(p) else 'us'}">← All prompts</a></p>
 <h1><span aria-hidden="true">{p['emoji']}</span> {e(p['title'])}</h1>
 <p class="lede">{e(p['who'])}</p>
 
@@ -151,20 +188,23 @@ def prompt_page(p):
 
 <section class="checked" aria-labelledby="h-c">
   <h2 id="h-c">Good to know (checked {CHECKED_ON})</h2>
-  <p>We opened the official source for each of these on {CHECKED_ON}. Rules change; every prompt asks your LLM to re-check what they cite.</p>
-  <ul>{checked}</ul>
+  {checked}
 </section>
 
 <script type="application/json" id="prompt-data">{json.dumps(data).replace('</', '<\\/')}</script>
 """
-    return page(p["title"] + " | Your LLM friend can advocate for you", body, p["short"], depth=1)
+    return page(p["title"] + " | Your LLM friend can advocate for you", body, p["short"], depth=1,
+                world=is_world(p))
 
 
 def index_page():
-    cards = "\n".join(
-        f"""<li class="card"><a href="p/{p['id']}.html"><span class="emoji" aria-hidden="true">{p['emoji']}</span>
+    def cards_for(prompts):
+        return "\n".join(
+            f"""<li class="card"><a href="p/{p['id']}.html"><span class="emoji" aria-hidden="true">{p['emoji']}</span>
 <span class="card-title">{e(p['title'])}</span>
-<span class="card-short">{e(p['short'])}</span></a></li>""" for p in PROMPTS)
+<span class="card-short">{e(p['short'])}</span></a></li>""" for p in prompts)
+    cards = cards_for(PROMPTS)
+    world_cards = cards_for(WORLD_PROMPTS)
     body = f"""
 <section class="hero">
   <h1>Your LLM friend can advocate for you.</h1>
@@ -173,10 +213,18 @@ def index_page():
   <p><a class="btn" href="how.html">How to use this (2 minutes)</a></p>
 </section>
 
-<section aria-labelledby="h-prompts">
-  <h2 id="h-prompts">Pick your situation</h2>
+<section id="us" aria-labelledby="h-prompts">
+  <h2 id="h-prompts">Pick your situation <span class="where">(United States)</span></h2>
   <ul class="cards">
 {cards}
+  </ul>
+</section>
+
+<section id="world" class="world" aria-labelledby="h-world">
+  <h2 id="h-world"><span aria-hidden="true">🌍</span> Anywhere in the world</h2>
+  <p>Outside the US? These prompts ask for your country (and region), then tell your LLM to find the laws, agencies and free help where <em>you</em> live, and to link an official source for every one. The problem is often the same even when the law is different.</p>
+  <ul class="cards">
+{world_cards}
   </ul>
 </section>
 
@@ -186,7 +234,7 @@ def index_page():
     <li><strong>These prompts help you write. You're the decision-maker.</strong> Read the letter before you send it, and change anything that isn't true or isn't what you want.</li>
     <li><strong>Check the links.</strong> Every prompt tells your LLM to search for an official source for each law they cite, link that source, and fix the letter if they got something wrong. If your LLM can't search the web, they're asked to say so and mark citations UNVERIFIED. Click a few links. It takes a minute and it's your strongest move.</li>
     <li><strong>Deadlines are real.</strong> If a letter gives you a deadline, act on that date even if you're still working on the perfect wording.</li>
-    <li><strong>You don't have to do this alone.</strong> Every prompt asks the LLM to name the free help for your situation: legal aid, your state's Protection & Advocacy organization, your state insurance department, and more.</li>
+    <li><strong>You don't have to do this alone.</strong> Every prompt asks your LLM to name the free help for your situation: in the US, legal aid, your state's Protection & Advocacy organization, your state insurance department and more; anywhere else, the legal aid, ombudsman and disability rights organisations in your country.</li>
     <li><strong>Your privacy.</strong> You can leave out your name, ID numbers and account numbers, and add them to the letter afterwards. What you type in a form on this site stays on your device.</li>
   </ul>
 </section>
@@ -220,11 +268,14 @@ def how_page():
 <p>This site is plain pages. There are no accounts, no analytics, no ads, and no scripts from anywhere else. If you use a form (Option B), your answers are saved only in your own browser on this device, so they're still there when you come back. Nothing is sent to us. The <strong>Clear my info</strong> buttons erase it.</p>
 <p>When you paste a prompt into an LLM, that LLM's company gets what you paste, under its own privacy policy. Leave out what you'd rather not share; you can add it to the letter afterwards.</p>
 
-<h2>Free help, everywhere in the U.S.</h2>
+<h2>Outside the US</h2>
+<p>Use the <a href="index.html#world">“Anywhere in the world” prompts</a>. They ask for your country and region, and tell your LLM to find your country's laws, the agency that handles complaints, and free help such as legal aid, an ombudsman or a disability rights organisation. If your LLM can't find a law that gives you a right, they're asked to say so plainly instead of borrowing another country's law.</p>
+
+<h2>Free help, everywhere in the US</h2>
 <ul class="links">
 {links}
 </ul>
-<p>These prompts are written for U.S. law. Many states add more protection than federal law, and every prompt asks the LLM to look up your state's version.</p>
+<p>The US prompts are written for US law. Many states add more protection than federal law, and every prompt asks the LLM to look up your state's version.</p>
 """
     return page("How to use this | Your LLM friend can advocate for you", body,
                 "How to use the advocacy prompts, and why every prompt asks your LLM for sources.")
@@ -241,10 +292,12 @@ def write(rel, text):
 if __name__ == "__main__":
     write("index.html", index_page())
     write("how.html", how_page())
-    for p in PROMPTS:
+    for p in PROMPTS + WORLD_PROMPTS:
         # every {{key}} in the template must be a real field, and vice versa
         keys = {f["key"] for f in p["fields"]}
         used = set(re.findall(r"\{\{(\w+)\}\}", p["body"]))
         assert used == keys, (p["id"], used ^ keys)
         write(f"p/{p['id']}.html", prompt_page(p))
-    print(f"built {len(PROMPTS)} prompts + index + how")
+    ids = [p["id"] for p in PROMPTS + WORLD_PROMPTS]
+    assert len(ids) == len(set(ids)), "duplicate prompt id"
+    print(f"built {len(PROMPTS)} US + {len(WORLD_PROMPTS)} world prompts + index + how")

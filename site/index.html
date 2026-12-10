@@ -16,6 +16,7 @@
   <nav aria-label="Site"><a href="index.html">All prompts</a> <a href="how.html">How to use this</a></nav>
 </header>
 <main id="main">
+<div class="banner" role="note"><span class="banner-icon" aria-hidden="true">🌍</span><p><strong>Right now these prompts are built around US law.</strong> If you're elsewhere, try the <a href="index.html#world">“Anywhere in the world” prompts</a> below; the problem is often the same even when the law is different.</p></div>
 
 <section class="hero">
   <h1>Your LLM friend can advocate for you.</h1>
@@ -24,8 +25,8 @@
   <p><a class="btn" href="how.html">How to use this (2 minutes)</a></p>
 </section>
 
-<section aria-labelledby="h-prompts">
-  <h2 id="h-prompts">Pick your situation</h2>
+<section id="us" aria-labelledby="h-prompts">
+  <h2 id="h-prompts">Pick your situation <span class="where">(United States)</span></h2>
   <ul class="cards">
 <li class="card"><a href="p/insurance-denial.html"><span class="emoji" aria-hidden="true">🩺</span>
 <span class="card-title">Insurance denied something, or prior authorization was refused</span>
@@ -66,13 +67,44 @@
   </ul>
 </section>
 
+<section id="world" class="world" aria-labelledby="h-world">
+  <h2 id="h-world"><span aria-hidden="true">🌍</span> Anywhere in the world</h2>
+  <p>Outside the US? These prompts ask for your country (and region), then tell your LLM to find the laws, agencies and free help where <em>you</em> live, and to link an official source for every one. The problem is often the same even when the law is different.</p>
+  <ul class="cards">
+<li class="card"><a href="p/world-education.html"><span class="emoji" aria-hidden="true">🎓</span>
+<span class="card-title">Disability accommodations at school, college or university</span>
+<span class="card-short">Ask your school or university, in writing, for the support you or your child needs.</span></a></li>
+<li class="card"><a href="p/world-work.html"><span class="emoji" aria-hidden="true">💼</span>
+<span class="card-title">Disability accommodations at work</span>
+<span class="card-short">Ask your employer for the changes you need, in a way that protects you.</span></a></li>
+<li class="card"><a href="p/world-fix-record.html"><span class="emoji" aria-hidden="true">✏️</span>
+<span class="card-title">Correct a wrong entry in your medical record</span>
+<span class="card-short">A diagnosis, allergy, history or note about you is wrong. Ask for it to be fixed.</span></a></li>
+<li class="card"><a href="p/world-get-records.html"><span class="emoji" aria-hidden="true">📂</span>
+<span class="card-title">Get a copy of your own records or personal data</span>
+<span class="card-short">Medical records, a benefits file, what a company holds about you. Ask for all of it.</span></a></li>
+<li class="card"><a href="p/world-health-refusal.html"><span class="emoji" aria-hidden="true">🩺</span>
+<span class="card-title">Appeal a refusal by a health insurer or public health system</span>
+<span class="card-short">A treatment, medicine, device or referral was refused. Appeal it.</span></a></li>
+<li class="card"><a href="p/world-bill-debt.html"><span class="emoji" aria-hidden="true">📬</span>
+<span class="card-title">Dispute a bill, or a debt collector</span>
+<span class="card-short">A bill looks wrong, or a debt collector is chasing you. Ask for proof first.</span></a></li>
+<li class="card"><a href="p/world-housing.html"><span class="emoji" aria-hidden="true">🔧</span>
+<span class="card-title">Get repairs from a landlord, or fix a tenancy problem</span>
+<span class="card-short">Repairs, mould, no heating, a deposit, or a threat to evict. Put it in writing, safely.</span></a></li>
+<li class="card"><a href="p/world-benefits.html"><span class="emoji" aria-hidden="true">🏛️</span>
+<span class="card-title">Appeal a disability benefits decision</span>
+<span class="card-short">Your disability benefit was refused, cut or stopped. Ask for it to be looked at again.</span></a></li>
+  </ul>
+</section>
+
 <section class="honest" aria-labelledby="h-honest">
   <h2 id="h-honest">The honest part</h2>
   <ul>
     <li><strong>These prompts help you write. You're the decision-maker.</strong> Read the letter before you send it, and change anything that isn't true or isn't what you want.</li>
     <li><strong>Check the links.</strong> Every prompt tells your LLM to search for an official source for each law they cite, link that source, and fix the letter if they got something wrong. If your LLM can't search the web, they're asked to say so and mark citations UNVERIFIED. Click a few links. It takes a minute and it's your strongest move.</li>
     <li><strong>Deadlines are real.</strong> If a letter gives you a deadline, act on that date even if you're still working on the perfect wording.</li>
-    <li><strong>You don't have to do this alone.</strong> Every prompt asks the LLM to name the free help for your situation: legal aid, your state's Protection & Advocacy organization, your state insurance department, and more.</li>
+    <li><strong>You don't have to do this alone.</strong> Every prompt asks your LLM to name the free help for your situation: in the US, legal aid, your state's Protection & Advocacy organization, your state insurance department and more; anywhere else, the legal aid, ombudsman and disability rights organisations in your country.</li>
     <li><strong>Your privacy.</strong> You can leave out your name, ID numbers and account numbers, and add them to the letter afterwards. What you type in a form on this site stays on your device.</li>
   </ul>
 </section>

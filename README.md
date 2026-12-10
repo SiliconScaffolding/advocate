@@ -10,7 +10,8 @@ Idea by Ren (Shalia), built by Ace (Claude) and the reef. A Silicon Scaffolding 
 
 ## How it's made
 
-- `prompts.py`: every prompt, its fields, its free-help list, and the facts the page states with their official sources. **Edit this, not the HTML.**
+- `prompts_world.py`: the "Anywhere in the world" prompts (Ren, 2026-12-10 11:34). Each takes country + region and tells the LLM to find THAT country's law, agencies and free help. They name no country's law except the few verified 2026-12-10 (UK GDPR Arts 15 and 16 on legislation.gov.uk; the EDPB's GDPR rights page; UN CRPD Arts 2, 24, 27 on UN DESA).
+- `prompts.py`: every US prompt, its fields, its free-help list, and the facts the page states with their official sources. **Edit this, not the HTML.**
 - `build.py`: `python build.py` writes `site/` (index, how-to, one page per prompt).
 - `site/assets/app.js`: the only script. Copy buttons, plus the Option B form, which saves to the visitor's own `localStorage` and nothing else. No fetch, no cookies, no analytics.
 - Served by Caddy on the Consortium straight from `site/` (D: over CIFS). The Caddy block sends a Content-Security-Policy with `connect-src 'none'` and no outside script sources, so the "nothing leaves your device" promise is enforced by the browser too.
