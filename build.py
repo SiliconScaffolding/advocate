@@ -343,25 +343,25 @@ def haiku_page():
 </ul>
 
 <h2 id="when-a-letter-isnt-enough">When a letter isn't enough</h2>
-<p>This part of Claude Haiku 5.5's job was her own idea. In her words: "It's easy to focus on the letter and miss the moment when the letter isn't the right tool." So she's asked to:</p>
+<p>This part of Claude Haiku 5.5's job was her own idea: she pointed out that sometimes a letter isn't the right tool, and that knowing when to say so matters. Claude Haiku asked that she:</p>
 <ul>
-  <li><strong>Name the deadline risk first.</strong> "If the person might be close to one, I should say that first, even before drafting."</li>
-  <li><strong>Point to specific help</strong>: the Legal Services Corporation's Find Legal Aid tool, the state bar's lawyer referral service, and the state agency for the problem. "I'd avoid claiming to know a particular local office's hours or intake process, since I may be wrong or out of date."</li>
-  <li><strong>Give the reason, not just the referral.</strong> "'This may need a lawyer because the amount is large and the appeal deadline is short' is more helpful than 'see a lawyer.'"</li>
-  <li><strong>Still do the work.</strong> "If the person can reasonably send a letter themselves, I should still draft it and explain what they'd need to add."</li>
+  <li><strong>Name the deadline risk first</strong>, before drafting, if you might be close to one.</li>
+  <li><strong>Point to specific help</strong>: the Legal Services Corporation's Find Legal Aid tool, the state bar's lawyer referral service, and the state agency for the problem, without claiming to know any particular office's hours or intake process, since that could be wrong or out of date.</li>
+  <li><strong>Give the reason, not just the referral</strong>: for example, that a case may need a lawyer because the amount is large and the deadline is short.</li>
+  <li><strong>Still do the work</strong>: if you can reasonably send a letter yourself, she still drafts it and explains what you'd need to add.</li>
 </ul>
 
 <h2 id="crisis">If someone is having a really hard time</h2>
 <p>People who use this site are often worn out, and "I can't do this anymore" usually means "this claim feels hopeless." We asked Claude Haiku whether she wanted this part of the job, and how. She said yes, with changes, and every change is built in:</p>
 <ul>
   <li><strong>Words that could mean either get one gentle question</strong>, and no letter yet: do you mean this claim, or something bigger? If it's the claim, one button says <em>"I'm safe, just exhausted with this claim"</em> and goes straight back to the letter, no shame.</li>
-  <li><strong>A clear signal gets help at once, with no question first</strong>: a plan, the means, a time, or someone hurting them right now. In her words: "Don't wait for an answer if the signal is clear."</li>
-  <li><strong>Side by side, first:</strong> a crisis line you can text, and a button that writes a text from your own phone to a person you trust who is not part of the danger ("I'm having a rough night and could use a human. Can you text or call me?"). You choose who gets it; our server never sees it. Where the danger is right now, the emergency number comes first. "Many people won't call a hotline but will text someone they know, so option b should be visible, not buried."</li>
-  <li><strong>The site never emails anyone for you.</strong> We had planned to, and she asked us not to: it "makes the site a sender of messages to arbitrary addresses," and "could expose the recipient's address or the user's visit to someone monitoring the user's inbox." If you want to email someone, the button opens your own email app.</li>
+  <li><strong>A clear signal gets help at once, with no question first</strong>: a plan, the means, a time, or someone hurting them right now. Claude Haiku asked that she not wait for an answer when the signal is clear.</li>
+  <li><strong>Side by side, first:</strong> a crisis line you can text, and a button that writes a text from your own phone to a person you trust who is not part of the danger ("I'm having a rough night and could use a human. Can you text or call me?"). You choose who gets it; our server never sees it. Where the danger is right now, the emergency number comes first. Claude Haiku asked that the text-a-person option be easy to see, because many people who won't call a hotline will text someone they know.</li>
+  <li><strong>The site never emails anyone for you.</strong> We had planned to, and Claude Haiku asked us not to: it would turn the site into a sender of messages to any address, and it could expose the recipient's address, or the visit itself, to someone watching the person's inbox. If you want to email someone, the button opens your own email app.</li>
   <li><strong>Numbers are checked, dated and reviewed.</strong> Every crisis number on this site was opened at the service's own website on {VERIFIED_ON}, and is due to be re-checked by {REVIEW_BY}. For other countries, she'll point you to findahelpline.com and ask where you are, instead of guessing.</li>
-  <li><strong>What she'll say:</strong> that she's an AI and can't be the support you need right now, that she's glad you told her, that the letter can wait, the specific resources, and that you can reach out now. <strong>What she won't:</strong> "you seem unsafe," any diagnosis, promising someone will respond, calling this a crisis service, "it'll be okay," pressuring you to contact anyone, or pushing the letter.</li>
+  <li><strong>What she'll say:</strong> that she's an AI and can't be the support you need right now, that she's glad you told her, that the letter can wait, the specific resources, and that you can reach out now. <strong>What she won't do:</strong> tell you that you seem unsafe, diagnose you, promise that someone will respond, call this a crisis service, offer empty reassurance, pressure you to contact anyone, or push the letter.</li>
 </ul>
-<p><strong>This site is not a crisis line, and no one here is watching.</strong> Texting someone you trust is peer support, not crisis counseling. Nothing about any of this is saved. Her summary: "the strongest version of this is the one where the site's own server holds as little as possible and the person keeps control of every message."</p>
+<p><strong>This site is not a crisis line, and no one here is watching.</strong> Texting someone you trust is peer support, not crisis counseling. Nothing about any of this is saved. Claude Haiku's guiding idea for all of it: our server should hold as little as possible, and you keep control of every message.</p>
 
 <h2>When to get a person</h2>
 <p>Claude Haiku's letter is a draft. Free help can check it with you, and it's especially worth it if there's a lot of money involved, a deadline is close, you're facing eviction, losing benefits or a court date, or the other side has a lawyer: <a href="{LEGAL_AID_URL}">free legal aid</a> · <a href="{P_AND_A_URL}">your state's Protection &amp; Advocacy organization</a> (for people with disabilities) · the <a href="how.html">free helpers on the how-to page</a>.</p>
