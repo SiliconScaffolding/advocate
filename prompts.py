@@ -112,11 +112,12 @@ About me and the denial:
 - My doctor's support: {{doctor}}
 
 What I want you to do:
-1. Work out which appeal rules apply to my coverage. They are different for self-funded employer plans (ERISA and U.S. Department of Labor rules), fully insured and Marketplace plans (the Affordable Care Act plus my state's insurance laws), Medicare, Medicare Advantage, Part D, Medicaid, and government employer plans. If I said "I'm not sure," tell me how to find out (what to look for on my card or plan documents) and write the appeal so it works either way.
+1. Work out which appeal rules apply to my coverage. They are different for self-funded employer plans (ERISA and U.S. Department of Labor rules), fully insured and Marketplace plans (the Affordable Care Act plus my state's insurance laws), Medicare, Medicare Advantage, Part D, Medicaid, and government employer plans. The deadline and the appeal path depend on which one I have, and a late appeal is usually final.
+   IF I SAID "I'M NOT SURE": do NOT start with a finished appeal. First, help me find out my coverage type: tell me exactly what to look for on my insurance card, my denial letter and my plan documents (for example the words "self-funded," "ERISA," a Marketplace plan name, "Medicare Advantage," "Part D," or my state's Medicaid program name), and who I can call to ask (the member services number on my card, my employer's HR or benefits office, or a free helper listed below). Write the appeal only after that. If my coverage type still can't be confirmed, the letter must NOT contain any deadline number or name a specific appeal process. Instead, put this at the top of my checklist: "Your deadline depends on your plan type. Confirm it with your plan documents or a free helper before you send this."
 2. Answer their reason for the denial directly, point by point. If they said "not medically necessary," show why it is, using my history and the published clinical guidelines or coverage criteria for this item. If they said "experimental," "out of network," "step therapy," "quantity limit" or "not on the formulary," address that exact reason, including any exception process I can use.
 3. Ask for everything I'm entitled to request: the specific plan provision and clinical criteria they relied on, a copy of my claim file, and review by a clinician in the right specialty if the rules give me that.
 4. If waiting could seriously harm my health, tell me how to ask for an expedited (urgent) appeal, and include that request.
-5. Tell me my deadline to file this appeal, and what my next step is if they say no again (for example, an external review or the next Medicare or Medicaid appeal level).
+5. Once my coverage type is confirmed, tell me my deadline to file this appeal, and what my next step is if they say no again (for example, an external review or the next Medicare or Medicaid appeal level).
 6. If it would help, give me a short outline my doctor can use for a letter of medical necessity.
 
 Tone: firm, factual and polite. Easy for a busy reviewer to say yes to.""",
@@ -169,8 +170,8 @@ About me and the denial:
 - Is it urgent: {{urgent}}
 
 What I want you to do:
-1. Tell me whether I can get an external review, and which process applies to me: my state's external review process, the federal process run by the U.S. Department of Health and Human Services, or my employer plan's process. Medicare, Medicare Advantage, Part D and Medicaid use different appeal systems (Medicaid has state fair hearings); if one of those is my coverage, tell me the right next level instead and write for that.
-2. Tell me my exact deadline to file, and how to file (form, website, mail, or phone).
+1. First establish which process applies to me, before writing anything. If my coverage type is "I'm not sure" or unclear, start by telling me what to look for on my card, denial letter and plan documents to find out, and write the request only after that. If it still can't be confirmed, don't put any deadline number in the request; tell me to confirm the deadline with my plan documents or a free helper before sending. Then tell me whether I can get an external review, and which process applies: my state's external review process, the federal process run by the U.S. Department of Health and Human Services, or my employer plan's process. Medicare, Medicare Advantage, Part D and Medicaid use different appeal systems (Medicaid has state fair hearings); if one of those is my coverage, tell me the right next level instead and write for that.
+2. Once the process is confirmed, tell me my exact deadline to file, and how to file (form, website, mail, or phone).
 3. If this is urgent, explain how to ask for an expedited external review and include that request.
 4. Write the external review request, with a one-page summary of why the denial should be overturned that an independent reviewer can read quickly, using my evidence and published clinical guidelines.
 5. List the documents I should include.""",
@@ -388,6 +389,8 @@ What I want you to do:
             "my state's Protection & Advocacy organization",
             "the U.S. Department of Education Office for Civil Rights, for 504 and disability discrimination",
             "my state department of education's special education complaint process",
+            "my state education agency's dispute resolution office: how a family requests IDEA mediation (free to parents) or files a due process complaint for a hearing, with the form and contact for my state",
+            "CADRE (the national center on special education dispute resolution) parent guides, and the Parent Center Hub's pages on mediation and due process",
             "free legal aid near me",
         ],
         checked=[
@@ -397,6 +400,10 @@ What I want you to do:
              "https://www.ecfr.gov/current/title-34/section-104.33"),
             ("Find your state's Parent Center.",
              "https://www.parentcenterhub.org/find-your-center/"),
+            ("The Parent Center Hub explains that IDEA mediation is entirely voluntary, and has a page on the due process complaint.",
+             "https://www.parentcenterhub.org/mediation/"),
+            ("CADRE's parent guides explain facilitation, mediation, written state complaints, due process complaints and resolution meetings.",
+             "https://cadreworks.org/resources/cadre-materials/idea-dispute-resolution-parent-guides"),
         ],
     ),
     # ------------------------------------------------------------------
@@ -548,8 +555,9 @@ What I want you to do:
 8. Tell me how to send it with proof of delivery, and what to do if they ignore it or break the rules.""",
         free_help=[
             "the Consumer Financial Protection Bureau (CFPB) complaint portal",
-            "my state's attorney general consumer protection office",
-            "free legal aid near me",
+            "my state's attorney general or consumer protection office",
+            "free legal aid near me, especially a program that handles consumer debt or FDCPA cases",
+            "the National Consumer Law Center's free resources for consumers",
             "IdentityTheft.gov, if this is identity theft",
         ],
         checked=[
@@ -557,6 +565,8 @@ What I want you to do:
              "https://www.ecfr.gov/current/title-12/section-1006.34"),
             ("The CFPB takes complaints about debt collection and credit reports.",
              "https://www.consumerfinance.gov/complaint/"),
+            ("The National Consumer Law Center has free guides, brochures and fact sheets to help consumers understand their rights.",
+             "https://www.nclc.org/resources-for-consumers/"),
         ],
     ),
     # ------------------------------------------------------------------
@@ -647,7 +657,8 @@ About my home:
 What I want you to do:
 1. Tell me what my state's law says about the landlord's duty to keep the home livable and make repairs, and whether my city or county has a housing code that applies.
 2. Write a dated repair request letter that describes the problem, says when it started and when I reported it, cites the rules that apply, and asks for repairs by a reasonable date (use my state's notice period if there is one).
-3. Explain what I can and can't safely do if they don't fix it in my state: for example, a code enforcement inspection, "repair and deduct," rent escrow, or ending the lease. Be very clear about the steps my state requires, and warn me before suggesting anything that could get me evicted if I do it wrong. Don't tell me to just stop paying rent.
+3. Explain what I can safely do if they don't fix it. Start with the safe steps: a code enforcement or housing inspection, and free legal aid.
+   SELF-HELP REMEDIES NEED A VERIFIED-STATE CHECK: only name a self-help remedy (repair-and-deduct, rent escrow, or withholding rent) if you have searched and VERIFIED that it exists in my state, AND you can state its exact prerequisites (for example the written notice required, how long I must wait, any dollar cap, whether an inspection must come first), with a link to the law. If you can't verify it, don't suggest it: send me to code enforcement and legal aid instead. If you do name one, list every prerequisite in my checklist so I know what must be true BEFORE I act, and warn me plainly that withholding or deducting rent done wrong can lead to an eviction for nonpayment. Don't tell me to just stop paying rent.
 4. Explain my state's protections against retaliation (like an eviction or rent increase after I complain).
 5. If I'm in public housing or use a voucher, tell me how to involve the housing authority, including a voucher inspection.
 6. If my disability is involved, tell me about reasonable accommodations and modifications under the Fair Housing Act and include that request if it fits.
@@ -657,11 +668,14 @@ What I want you to do:
             "my city or county's code enforcement or housing inspection office",
             "my local public housing authority, if I have a voucher or live in public housing",
             "a local tenant union or tenant rights organization",
+            "if this involves my disability or discrimination: HUD's Office of Fair Housing and Equal Opportunity (FHEO) or my state or local Fair Housing Assistance Program (FHAP) agency, which take fair housing complaints",
             "my state's Protection & Advocacy organization, if this involves my disability",
         ],
         checked=[
             ("HUD's page on tenant rights, by state and program.",
              "https://www.hud.gov/topics/rental_assistance/tenantrights"),
+            ("HUD's Office of Fair Housing and Equal Opportunity has a page for reporting housing discrimination.",
+             "https://www.hud.gov/program_offices/fair_housing_equal_opp/online-complaint"),
         ],
     ),
     # ------------------------------------------------------------------
@@ -729,4 +743,8 @@ FREE_HELP_DIRECTORY = [
     ("Find your Parent Center (special education)", "https://www.parentcenterhub.org/find-your-center/"),
     ("ABLE National Resource Center", "https://www.ablenrc.org/"),
     ("Air travel and disability (U.S. DOT)", "https://www.transportation.gov/airconsumer/passengers-disabilities"),
+    ("Report housing discrimination, including disability (HUD Fair Housing)", "https://www.hud.gov/program_offices/fair_housing_equal_opp/online-complaint"),
+    ("Free resources for consumers, including debt (National Consumer Law Center)", "https://www.nclc.org/resources-for-consumers/"),
+    ("Special education dispute resolution guides for parents (CADRE)", "https://cadreworks.org/resources/cadre-materials/idea-dispute-resolution-parent-guides"),
+    ("Find your state education agency's dispute resolution contacts (CADRE)", "https://cadreworks.org/find-state-agency-parent-center-information"),
 ]
